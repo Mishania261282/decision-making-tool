@@ -1,0 +1,2 @@
+cd decision-making-tool
+npm run lint
