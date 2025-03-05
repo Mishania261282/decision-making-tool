@@ -1,12 +1,30 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- <link rel="icon" type="image/svg+xml" href="/vite.svg" /> -->
+    <link rel="icon" href="./src/src/favicon/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="./src/styles/style.scss" />
     <title>decision-making-tool</title>
   </head>
   <body>
-    <script type="module" src="/src/main.ts"></script>
+    <main class="main">
+      <h1 class="header">Decision Making Tool</h1>
+      <ul class="list">
+        <li class="option">
+          <label class="id" for="option-#1">#1</label>
+          <input class="title" id="option-#1" value="" placeholder="Title" name="title" />
+          <input class="weight" type="number" value="" placeholder="Weight" name="weight" />
+          <button type="button" class="button_delete">Delete</button>
+        </li>
+      </ul>
+      <button class="button add-option">Add Option</button>
+      <button class="button paste-list">Paste list</button>
+      <button class="button clear-list">Clear list</button>
+      <button class="button save-list">Save list to file</button>
+      <button class="button load-list">Load list from file</button>
+      <button class="button start">Start</button>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
   </body>
 </html>
