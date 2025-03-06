@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --open",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "ci:format": "prettier --check  --ignore-unknown \"src/**/*.{js,css,scss,ts,html}\"",
