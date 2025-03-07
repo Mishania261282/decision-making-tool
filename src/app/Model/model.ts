@@ -14,11 +14,21 @@ export default class Model {
     this.options.push(option.elementCreator);
   }
 
-  //   public createOption() {}
+  public createOption(): void {
+    this.index += 1;
+    const option = new OptionView(String(this.index));
+    this.options.push(option.elementCreator);
+  }
 
+  public deleteOption(option: OptionView): void {
+    this.options = this.options.filter((currentOption) => currentOption !== option.elementCreator);
+    // this.saveToLocalStorage();
+  }
   //   public pasteList() {}
 
-  //   public clearList() {}
+  public clearList(): void {
+    this.options = this.options = [];
+  }
 
   //   public saveList() {}
 
