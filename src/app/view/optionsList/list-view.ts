@@ -2,17 +2,16 @@ import View from '../view.ts';
 import type ElementCreator from '../../utils/element-creator/element-creator.ts';
 import type { ElementParameters } from '../../models/types/parameters.ts';
 import './style.scss';
+import type Model from '../../Model/model.ts';
 
 export default class ListOptionsView extends View {
-  public options: ElementCreator[];
-  constructor(options: ElementCreator[]) {
+  constructor(model: Model) {
     const parameters: ElementParameters = {
       tag: 'ul',
       classNames: ['list'],
     };
     super(parameters);
-    this.options = options;
-    this.setContent(this.options);
+    this.setContent(model.options);
   }
 
   public setContent(content: ElementCreator[]): void {

@@ -3,6 +3,8 @@ import ElementCreator from '../../utils/element-creator/element-creator.ts';
 import InputCreator from '../../utils/input-field/input-creator.ts';
 import ButtonView from '../../components/button/button.ts';
 import './style.scss';
+import { model } from '../../../main.ts';
+import MainPageView from '../pages/main-page-view.ts';
 
 export default class OptionView extends View {
   constructor(id: string) {
@@ -45,7 +47,9 @@ export default class OptionView extends View {
       ['button', 'button_delete'],
       'Delete',
       () => {
-        console.log(this);
+        model.deleteOption(this);
+        MainPageView.list?.elementCreator.deleteChildrenElement();
+        MainPageView.renderList();
       }
     );
     this.elementCreator.addInnerElement([

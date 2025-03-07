@@ -1,5 +1,10 @@
+import Model from './app/Model/model.ts';
 import App from './app/app.ts';
 import '../src/styles/style.scss';
 
-const app = new App();
+const model = new Model();
+
+const app = new App(model);
 app.createMainPage();
+
+export { model };

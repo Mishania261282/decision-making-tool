@@ -3,20 +3,24 @@ import ElementCreator from '../../utils/element-creator/element-creator.ts';
 import type { ElementParameters } from '../../models/types/parameters.ts';
 import ButtonView from '../../components/button/button.ts';
 import ListOptionsView from '../optionsList/list-view.ts';
-import OptionView from '../option/option-view.ts';
+import type Model from '../../Model/model.ts';
 import './style.scss';
-import Model from '../../Model/model.ts';
 
 export default class MainPageView extends View {
-  public model: Model = new Model();
-  public list: ListOptionsView | null = null;
-  constructor() {
+  public static list: ListOptionsView | null = null;
+  public static model: Model;
+  constructor(model: Model) {
     const parameters: ElementParameters = {
       tag: 'main',
       classNames: ['main'],
     };
     super(parameters);
+    MainPageView.model = model;
     this.configureView();
+  }
+
+  public static renderList(): void {
+    MainPageView.list?.setContent(MainPageView.model.options);
   }
 
   public configureView(): void {
@@ -26,18 +30,17 @@ export default class MainPageView extends View {
       textContent: 'Decision Making Tool',
     });
 
-    this.list = new ListOptionsView(this.model.options);
+    MainPageView.list = new ListOptionsView(MainPageView.model);
     const buttonAddOption = new ButtonView('button', ['button', 'add-option'], 'Add Option', () => {
-      this.model.index += 1;
-      const option = new OptionView(String(this.model.index));
-      this.list?.options.push(option.elementCreator);
-      this.list?.setContent(this.list.options);
+      MainPageView.model.createOption();
+      MainPageView.renderList();
     });
     const buttonPastList = new ButtonView('button', ['button', 'paste-list'], 'Paste list', () => {
       console.log(this);
     });
     const buttonClearList = new ButtonView('button', ['button', 'clear-list'], 'Clear list', () => {
-      console.log(this);
+      MainPageView.model.clearList();
+      MainPageView.renderList();
     });
     const buttonSaveList = new ButtonView(
       'button',
@@ -60,7 +63,7 @@ export default class MainPageView extends View {
     });
     this.elementCreator.addInnerElement([
       header,
-      this.list.elementCreator,
+      MainPageView.list.elementCreator,
       buttonAddOption.elementCreator,
       buttonPastList.elementCreator,
       buttonClearList.elementCreator,
