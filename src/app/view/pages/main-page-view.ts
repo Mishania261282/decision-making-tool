@@ -5,9 +5,10 @@ import ButtonView from '../../components/button/button.ts';
 import ListOptionsView from '../optionsList/list-view.ts';
 import OptionView from '../option/option-view.ts';
 import './style.scss';
+import Model from '../../Model/model.ts';
 
 export default class MainPageView extends View {
-  public static index = 1;
+  public model: Model = new Model();
   public list: ListOptionsView | null = null;
   constructor() {
     const parameters: ElementParameters = {
@@ -25,10 +26,10 @@ export default class MainPageView extends View {
       textContent: 'Decision Making Tool',
     });
 
-    this.list = new ListOptionsView();
+    this.list = new ListOptionsView(this.model.options);
     const buttonAddOption = new ButtonView('button', ['button', 'add-option'], 'Add Option', () => {
-      MainPageView.index += 1;
-      const option = new OptionView(String(MainPageView.index));
+      this.model.index += 1;
+      const option = new OptionView(String(this.model.index));
       this.list?.options.push(option.elementCreator);
       this.list?.setContent(this.list.options);
     });
