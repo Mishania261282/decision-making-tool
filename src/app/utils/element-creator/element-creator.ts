@@ -59,4 +59,7 @@ export default class ElementCreator {
   public deleteChildrenElement(): void {
     isExist(this.element).innerHTML = '';
   }
+  public deleteElement(): void {
+    isExist(this.element).remove();
+  }
 }
