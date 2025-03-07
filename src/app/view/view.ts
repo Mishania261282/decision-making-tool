@@ -3,8 +3,6 @@ import ElementCreator from '../utils/element-creator/element-creator.ts';
 
 export default abstract class View {
   public elementCreator: ElementCreator;
-  // elementHtml: HTMLElement;
-
   public params: ElementParameters;
 
   constructor(parameters: ElementParameters) {
