@@ -34,20 +34,35 @@ export default class MainPageView extends View {
     });
 
     MainPageView.list = new ListOptionsView(MainPageView.model);
-    const buttonAddOption = new ButtonView('button', ['button', 'add-option'], 'Add Option', () => {
-      MainPageView.model.createOption();
-      MainPageView.renderList();
-    });
-    const buttonPastList = new ButtonView('button', ['button', 'paste-list'], 'Paste list', () => {
-      MainPageView.modal.getHtmlElement().setAttribute('open', 'true');
-    });
-    const buttonClearList = new ButtonView('button', ['button', 'clear-list'], 'Clear list', () => {
-      MainPageView.model.clearList();
-      MainPageView.renderList();
-    });
+    const buttonAddOption = new ButtonView(
+      'button',
+      ['button', 'button_add-option'],
+      'Add Option',
+      () => {
+        MainPageView.model.createOption();
+        MainPageView.renderList();
+      }
+    );
+    const buttonPastList = new ButtonView(
+      'button',
+      ['button', 'button_paste-list'],
+      'Paste list',
+      () => {
+        MainPageView.modal.getHtmlElement().setAttribute('open', 'true');
+      }
+    );
+    const buttonClearList = new ButtonView(
+      'button',
+      ['button', 'button_clear-list'],
+      'Clear list',
+      () => {
+        MainPageView.model.clearList();
+        MainPageView.renderList();
+      }
+    );
     const buttonSaveList = new ButtonView(
       'button',
-      ['button', 'save-list'],
+      ['button', 'button_save-list'],
       'Save list to file',
       () => {
         console.log(this);
@@ -55,13 +70,13 @@ export default class MainPageView extends View {
     );
     const buttonLoadList = new ButtonView(
       'button',
-      ['button', 'load-list'],
+      ['button', 'button_load-list'],
       'Load list from file',
       () => {
         console.log(this);
       }
     );
-    const buttonStart = new ButtonView('button', ['button', 'start'], 'Start', () => {
+    const buttonStart = new ButtonView('button', ['button', 'button_start'], 'Start', () => {
       console.log(this);
     });
 
