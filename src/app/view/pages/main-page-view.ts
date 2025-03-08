@@ -5,17 +5,20 @@ import ButtonView from '../../components/button/button.ts';
 import ListOptionsView from '../optionsList/list-view.ts';
 import type Model from '../../Model/model.ts';
 import './style.scss';
+import type ModalView from '../modal/modal.ts';
 
 export default class MainPageView extends View {
   public static list: ListOptionsView | null = null;
   public static model: Model;
-  constructor(model: Model) {
+  public static modal: ModalView;
+  constructor(model: Model, modal: ModalView) {
     const parameters: ElementParameters = {
       tag: 'main',
       classNames: ['main'],
     };
     super(parameters);
     MainPageView.model = model;
+    MainPageView.modal = modal;
     this.configureView();
   }
 
@@ -36,7 +39,7 @@ export default class MainPageView extends View {
       MainPageView.renderList();
     });
     const buttonPastList = new ButtonView('button', ['button', 'paste-list'], 'Paste list', () => {
-      console.log(this);
+      MainPageView.modal.getHtmlElement().setAttribute('open', 'true');
     });
     const buttonClearList = new ButtonView('button', ['button', 'clear-list'], 'Clear list', () => {
       MainPageView.model.clearList();
@@ -61,6 +64,7 @@ export default class MainPageView extends View {
     const buttonStart = new ButtonView('button', ['button', 'start'], 'Start', () => {
       console.log(this);
     });
+
     this.elementCreator.addInnerElement([
       header,
       MainPageView.list.elementCreator,
