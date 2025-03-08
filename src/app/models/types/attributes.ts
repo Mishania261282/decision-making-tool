@@ -10,4 +10,7 @@ export type ElementAttributes = {
   href?: string;
   value?: string;
   placeholder?: string;
+  rows?: string;
+  cols?: string;
+  open?: string;
 };
