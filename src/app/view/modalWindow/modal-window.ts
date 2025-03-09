@@ -3,6 +3,8 @@ import ElementCreator from '../../utils/element-creator/element-creator.ts';
 import type { ElementParameters } from '../../models/types/parameters.ts';
 import './style.scss';
 import ButtonView from '../../components/button/button.ts';
+import { model } from '../../../main.ts';
+import MainPageView from '../pages/main-page-view.ts';
 
 export default class ModalWindowView extends View {
   public buttonCancel: ButtonView | undefined;
@@ -43,11 +45,11 @@ export default class ModalWindowView extends View {
     });
 
     this.buttonConfirm = new ButtonView('button', ['button', 'button_confirm'], 'Confirm', () => {
+      model.dataParseList.length = 0;
       const text: HTMLElement = textarea.getElement();
-      if (text instanceof HTMLTextAreaElement) {
-        console.dir(text);
-        console.dir(text.value);
-      }
+      model.pasteList(text);
+      MainPageView.renderList();
+      this.getHtmlElement().removeAttribute('open');
     });
 
     form.addInnerElement([
