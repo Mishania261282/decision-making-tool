@@ -7,17 +7,17 @@ import { model } from '../../../main.ts';
 import MainPageView from '../pages/main-page-view.ts';
 
 export default class OptionView extends View {
-  constructor(id: string) {
+  constructor(id: string, title = '', weight = '') {
     const parameters = {
       tag: 'li',
       classNames: ['option'],
     };
     super(parameters);
 
-    this.configureView(id);
+    this.configureView(id, title, weight);
   }
 
-  public configureView(id: string): void {
+  public configureView(id: string, title: string, weight: string): void {
     const label = new ElementCreator({
       tag: 'label',
       classNames: ['label'],
@@ -30,17 +30,28 @@ export default class OptionView extends View {
       attributes: {
         type: 'text',
         id: `option-#${id}`,
-        value: '',
+        value: title,
         placeholder: 'Title',
         name: 'title',
       },
-      textContent: '',
+      textContent: title,
+      callback: (): void => {
+        console.log(inputTitle.getElement());
+        const asd = this.elementCreator.getElement.bind(inputTitle);
+        const r = asd();
+        if (r instanceof HTMLInputElement) {
+          console.log(r.value);
+        }
+      },
     });
     const inputWeight = new InputCreator({
       tag: 'input',
       classNames: ['weight'],
-      attributes: { type: 'number', value: '', placeholder: 'Weight', name: 'weight' },
-      textContent: '',
+      attributes: { type: 'number', value: weight, placeholder: 'Weight', name: 'weight' },
+      textContent: weight,
+      callback: (): void => {
+        console.log(this);
+      },
     });
     const buttonDeleteOption = new ButtonView(
       'button',
