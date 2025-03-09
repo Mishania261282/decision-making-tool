@@ -4,7 +4,7 @@ import type { ElementParameters } from '../../models/types/parameters.ts';
 import './style.scss';
 import ButtonView from '../../components/button/button.ts';
 
-export default class ModalView extends View {
+export default class ModalWindowView extends View {
   public buttonCancel: ButtonView | undefined;
   public buttonConfirm: ButtonView | undefined;
   constructor() {
@@ -43,7 +43,11 @@ export default class ModalView extends View {
     });
 
     this.buttonConfirm = new ButtonView('button', ['button', 'button_confirm'], 'Confirm', () => {
-      console.log(this);
+      const text: HTMLElement = textarea.getElement();
+      if (text instanceof HTMLTextAreaElement) {
+        console.dir(text);
+        console.dir(text.value);
+      }
     });
 
     form.addInnerElement([
