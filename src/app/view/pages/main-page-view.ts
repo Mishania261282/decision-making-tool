@@ -5,20 +5,21 @@ import ButtonView from '../../components/button/button.ts';
 import ListOptionsView from '../optionsList/list-view.ts';
 import type Model from '../../Model/model.ts';
 import './style.scss';
-import type ModalView from '../modal/modal.ts';
+import type ModalWindowView from '../modalWindow/modal-window.ts';
+import { model } from '../../../main.ts';
 
 export default class MainPageView extends View {
   public static list: ListOptionsView | null = null;
   public static model: Model;
-  public static modal: ModalView;
-  constructor(model: Model, modal: ModalView) {
+  public static modalWindow: ModalWindowView;
+  constructor(model: Model, modal: ModalWindowView) {
     const parameters: ElementParameters = {
       tag: 'main',
       classNames: ['main'],
     };
     super(parameters);
     MainPageView.model = model;
-    MainPageView.modal = modal;
+    MainPageView.modalWindow = modal;
     this.configureView();
   }
 
@@ -39,7 +40,7 @@ export default class MainPageView extends View {
       ['button', 'button_add-option'],
       'Add Option',
       () => {
-        MainPageView.model.createOption();
+        MainPageView.model.createOption('', '');
         MainPageView.renderList();
       }
     );
@@ -48,7 +49,7 @@ export default class MainPageView extends View {
       ['button', 'button_paste-list'],
       'Paste list',
       () => {
-        MainPageView.modal.getHtmlElement().setAttribute('open', 'true');
+        MainPageView.modalWindow.getHtmlElement().setAttribute('open', 'true');
       }
     );
     const buttonClearList = new ButtonView(
@@ -77,7 +78,21 @@ export default class MainPageView extends View {
       }
     );
     const buttonStart = new ButtonView('button', ['button', 'button_start'], 'Start', () => {
-      console.log(this);
+      //todo здесь нужно распарсить весь список опций на значения
+      const options = model.options.map((item) => item.getElement());
+      model.data.length = 0;
+      for (const option of options) {
+        if (
+          option.children[1] instanceof HTMLInputElement &&
+          option.children[2] instanceof HTMLInputElement
+        )
+          model.data.push({
+            id: option.children[0].textContent,
+            title: option.children[1].value,
+            weight: option.children[2].value,
+          });
+      }
+      console.log(model.data);
     });
 
     this.elementCreator.addInnerElement([
