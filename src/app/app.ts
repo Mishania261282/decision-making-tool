@@ -1,20 +1,20 @@
 import type Model from './Model/model.ts';
-import ModalView from './view/modal/modal.ts';
+import ModalWindowView from './view/modalWindow/modal-window.ts';
 import MainPageView from './view/pages/main-page-view.ts';
 import type View from './view/view.ts';
 
 export default class App {
   public mainPage: View;
   public model: Model;
-  public modal: ModalView;
+  public modalWindow: ModalWindowView;
 
   constructor(model: Model) {
     this.model = model;
-    this.modal = new ModalView();
-    this.mainPage = new MainPageView(this.model, this.modal);
+    this.modalWindow = new ModalWindowView();
+    this.mainPage = new MainPageView(this.model, this.modalWindow);
   }
 
   public createMainPage(): void {
-    document.body.append(this.mainPage.getHtmlElement(), this.modal.getHtmlElement());
+    document.body.append(this.mainPage.getHtmlElement(), this.modalWindow.getHtmlElement());
   }
 }
