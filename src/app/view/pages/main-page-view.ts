@@ -6,19 +6,14 @@ import ListOptionsView from '../optionsList/list-view.ts';
 import type Model from '../../Model/model.ts';
 import './style.scss';
 import type ModalWindowView from '../modalWindow/modal-window.ts';
-import { model } from '../../../main.ts';
+import { app } from '../../../main.ts';
 import InputCreator from '../../utils/input-field/input-creator.ts';
-import type { FileOptions } from '../../models/types/file-options.ts';
-import type { Data } from '../../models/types/data.ts';
-declare namespace globalThis {
-  const showSaveFilePicker: (options: FileOptions) => Promise<FileSystemFileHandle>;
-}
 
 export default class MainPageView extends View {
   public static list: ListOptionsView | null = null;
   public static model: Model;
   public static modalWindow: ModalWindowView;
-  public file: File | undefined;
+  public static file: File | undefined;
   constructor(model: Model, modal: ModalWindowView) {
     const parameters: ElementParameters = {
       tag: 'main',
@@ -73,23 +68,8 @@ export default class MainPageView extends View {
       'button',
       ['button', 'button_save-list'],
       'Save list to file',
-      async (): Promise<void> => {
-        const options: FileOptions = {
-          types: [
-            {
-              description: 'Text file',
-              accept: { 'text/plain': ['.json'] },
-            },
-          ],
-        };
-        const handler = await globalThis.showSaveFilePicker(options);
-        const writable = await handler.createWritable();
-        // Write the contents of the file to the stream.
-        const list = model.parseList();
-        const contents = JSON.stringify(list);
-        await writable.write(contents);
-        // Close the file and write the contents to disk.
-        await writable.close();
+      () => {
+        void app.model.saveList();
       }
     );
     const buttonLoadList = new ButtonView(
@@ -99,48 +79,20 @@ export default class MainPageView extends View {
       () => {
         const inputFileElement = inputFile.getElement();
         inputFileElement.click();
-        inputFileElement.addEventListener('change', (event) => {
-          if (event.target !== null && event.target instanceof HTMLInputElement) {
-            const fileList = event.target.files;
-            const reader: FileReader = new FileReader();
-            if (fileList !== null) {
-              this.file = fileList[0];
-              reader.readAsText(this.file, 'utf16');
-              reader.addEventListener('load', function () {
-                // я должен очистить весь список опций на экране
-                // это чистит массив options
-                MainPageView.model.clearList();
-                // это чистит сам список опций на экране
-                MainPageView.list?.elementCreator.deleteChildrenElement();
-                // todo здесь нужно распарсить файл json
-                // 1. сначала перевести в обычный формат
-                if (typeof reader.result === 'string') {
-                  const plain: Data = JSON.parse(reader.result);
-                  // здесь необходимо отрендерить новый список опций полученный из загруженного файла
-                  for (const element of plain.options) {
-                    if (element.id !== null && element.title !== null && element.weight !== null) {
-                      MainPageView.model.createOption(element.id, element.title, element.weight);
-                    }
-                  }
-                  model.index = plain.lastId;
-                  MainPageView.renderList();
-                }
-              });
-            }
-            // обнуляю значение инпута,удаляю значение выбранного файла внутри него, если этого не сделать,
-            // список опций при загрузке не будет обновляться если кликать на тот же файл, потому что он будет
-            // всегда значением value в инпуте
-            if (inputFileElement instanceof HTMLInputElement) {
-              inputFileElement.value = '';
-            }
-          }
-        });
+        inputFileElement.addEventListener('change', app.model.loadList.bind(this));
+        // обнуляю значение инпута,удаляю значение выбранного файла внутри него, если этого не сделать,
+        // список опций при загрузке не будет обновляться если кликать на тот же файл, потому что он будет
+        // всегда значением value в инпуте
+        if (inputFileElement instanceof HTMLInputElement) {
+          inputFileElement.value = '';
+        }
       }
     );
     const buttonStart = new ButtonView('button', ['button', 'button_start'], 'Start', () => {
       //todo здесь нужно распарсить весь список опций на значения
-      const list = model.parseList();
-      console.log(list);
+      const list = app.model.parseList();
+      const contents = JSON.stringify(list);
+      app.model.saveToLocalStorage('options', contents);
     });
     const inputFile: InputCreator = new InputCreator({
       tag: 'input',
