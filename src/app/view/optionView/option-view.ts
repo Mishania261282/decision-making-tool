@@ -3,7 +3,7 @@ import ElementCreator from '../../utils/element-creator/element-creator.ts';
 import InputCreator from '../../utils/input-field/input-creator.ts';
 import ButtonView from '../../components/button/button.ts';
 import './style.scss';
-import { model } from '../../../main.ts';
+import { app } from '../../../main.ts';
 import MainPageView from '../pages/main-page-view.ts';
 
 export default class OptionView extends View {
@@ -21,7 +21,7 @@ export default class OptionView extends View {
     const label = new ElementCreator({
       tag: 'label',
       classNames: ['label'],
-      attributes: { for: `option-#${id}` },
+      attributes: { for: `option-${id}` },
       textContent: id,
     });
     const inputTitle = new InputCreator({
@@ -29,7 +29,7 @@ export default class OptionView extends View {
       classNames: ['title'],
       attributes: {
         type: 'text',
-        id: `option-#${id}`,
+        id: `option-${id}`,
         value: title,
         placeholder: 'Title',
         name: 'title',
@@ -57,7 +57,7 @@ export default class OptionView extends View {
       ['button', 'button_delete'],
       'Delete',
       () => {
-        model.deleteOption(this);
+        app.model.deleteOption(this);
         MainPageView.list?.elementCreator.deleteChildrenElement();
         MainPageView.renderList();
       }

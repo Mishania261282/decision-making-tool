@@ -3,7 +3,7 @@ import ElementCreator from '../../utils/element-creator/element-creator.ts';
 import type { ElementParameters } from '../../models/types/parameters.ts';
 import './style.scss';
 import ButtonView from '../../components/button/button.ts';
-import { model } from '../../../main.ts';
+import { app } from '../../../main.ts';
 import MainPageView from '../pages/main-page-view.ts';
 
 export default class ModalWindowView extends View {
@@ -46,9 +46,9 @@ export default class ModalWindowView extends View {
 
     this.buttonConfirm = new ButtonView('button', ['button', 'button_confirm'], 'Confirm', () => {
       // удаляю все элементы из массива, каждый раз он заполняется заново из  модального окна textarea
-      model.dataPasteList.length = 0;
+      app.model.dataPasteList.length = 0;
       const text: HTMLElement = textarea.getElement();
-      model.pasteList(text);
+      app.model.pasteList(text);
       MainPageView.renderList();
       this.getHtmlElement().removeAttribute('open');
     });
