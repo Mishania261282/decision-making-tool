@@ -1,10 +1,12 @@
-import Model from './app/Model/model.ts';
 import App from './app/app.ts';
 import '../src/styles/style.scss';
 
-const model = new Model();
-
-const app = new App(model);
+const app = new App();
 app.createMainPage();
+window.addEventListener('unload', function () {
+  const list = app.model.parseList();
+  const contents = JSON.stringify(list);
+  app.model.saveToLocalStorage('options', contents);
+});
 
-export { model };
+export { app };
