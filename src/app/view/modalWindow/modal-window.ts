@@ -4,7 +4,7 @@ import type { ElementParameters } from '../../models/types/parameters.ts';
 import './style.scss';
 import ButtonView from '../../components/button/button.ts';
 import { app } from '../../../main.ts';
-import MainPageView from '../pages/main-page-view.ts';
+import MainPageView from '../pages/main-page-view/main-page-view.ts';
 
 export default class ModalWindowView extends View {
   public buttonCancel: ButtonView | undefined;

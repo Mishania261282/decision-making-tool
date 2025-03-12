@@ -3,7 +3,7 @@ import type { Data } from '../models/types/data';
 import type { FileOptions } from '../models/types/file-options';
 import type ElementCreator from '../utils/element-creator/element-creator';
 import OptionView from '../view/optionView/option-view';
-import MainPageView from '../view/pages/main-page-view';
+import MainPageView from '../view/pages/main-page-view/main-page-view';
 declare namespace globalThis {
   const showSaveFilePicker: (options: FileOptions) => Promise<FileSystemFileHandle>;
 }

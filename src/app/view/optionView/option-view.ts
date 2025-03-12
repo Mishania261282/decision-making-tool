@@ -4,7 +4,7 @@ import InputCreator from '../../utils/input-field/input-creator.ts';
 import ButtonView from '../../components/button/button.ts';
 import './style.scss';
 import { app } from '../../../main.ts';
-import MainPageView from '../pages/main-page-view.ts';
+import MainPageView from '../pages/main-page-view/main-page-view.ts';
 
 export default class OptionView extends View {
   constructor(id: string, title = '', weight = '') {
