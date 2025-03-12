@@ -22,7 +22,7 @@ export default class OptionView extends View {
       tag: 'label',
       classNames: ['label'],
       attributes: { for: `option-#${id}` },
-      textContent: `#${id}`,
+      textContent: id,
     });
     const inputTitle = new InputCreator({
       tag: 'input',
@@ -36,7 +36,6 @@ export default class OptionView extends View {
       },
       textContent: title,
       callback: (): void => {
-        console.log(inputTitle.getElement());
         const asd = this.elementCreator.getElement.bind(inputTitle);
         const r = asd();
         if (r instanceof HTMLInputElement) {
