@@ -13,4 +13,6 @@ export type ElementAttributes = {
   rows?: string;
   cols?: string;
   open?: string;
+  multiple?: string;
+  accept?: string;
 };
