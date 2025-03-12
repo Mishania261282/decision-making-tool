@@ -45,7 +45,8 @@ export default class ModalWindowView extends View {
     });
 
     this.buttonConfirm = new ButtonView('button', ['button', 'button_confirm'], 'Confirm', () => {
-      model.dataParseList.length = 0;
+      // удаляю все элементы из массива, каждый раз он заполняется заново из  модального окна textarea
+      model.dataPasteList.length = 0;
       const text: HTMLElement = textarea.getElement();
       model.pasteList(text);
       MainPageView.renderList();
