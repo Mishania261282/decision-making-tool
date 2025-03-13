@@ -7,10 +7,12 @@ import './style.scss';
 import back from '../../../../assets/images/svg/back.ts';
 import InputCreator from '../../../utils/input-field/input-creator.ts';
 import clock from '../../../../assets/images/svg/clock.ts';
+import { app } from '../../../../main.ts';
 
 export default class GamePageView extends View {
   public static model: Model;
   public static file: File | undefined;
+  public buttonBack: ButtonView | undefined;
   constructor(model: Model) {
     const parameters: ElementParameters = {
       tag: 'main',
@@ -33,20 +35,27 @@ export default class GamePageView extends View {
       classNames: ['form'],
     });
 
-    const buttonBack = new ButtonView('button', ['button', 'button_back'], '', () => {
-      console.log(this);
-    });
-    buttonBack.getHtmlElement().innerHTML = back();
+    this.buttonBack = new ButtonView(
+      'a',
+      ['button', 'button_back'],
+      '',
+      () => {
+        app.createMainPage();
+      },
+      { id: 'game', href: `#`, disabled: '' }
+    );
+    this.buttonBack.getHtmlElement().innerHTML = back();
 
-    const buttonSound = new ButtonView('button', ['button', 'button_sound'], '', () => {
-      console.log(this);
+    const buttonSound = new ButtonView('button', ['button', 'button_sound'], '', (event) => {
+      event.preventDefault();
+      // console.log(this);
       // isSound = !isSound;
       buttonSound.getHtmlElement().classList.toggle('off');
     });
 
     const label = new ElementCreator({
       tag: 'label',
-      classNames: ['label'],
+      classNames: ['label_game'],
       textContent: '',
       attributes: { 'aria-label': 'Duration', title: 'Duration' },
     });
@@ -86,11 +95,12 @@ export default class GamePageView extends View {
     //     audio.play();
     //   }
     // };
-    const buttonPick = new ButtonView('button', ['button', 'button_pick'], '', () => {
+    const buttonPick = new ButtonView('button', ['button', 'button_pick'], '', (event) => {
+      event.preventDefault();
       console.log(this);
     });
     form.addInnerElement([
-      buttonBack.elementCreator,
+      this.buttonBack.elementCreator,
       buttonSound.elementCreator,
       label,
       buttonPick.elementCreator,

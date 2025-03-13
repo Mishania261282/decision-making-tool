@@ -14,6 +14,7 @@ export default class MainPageView extends View {
   public static model: Model;
   public static modalWindow: ModalWindowView;
   public static file: File | undefined;
+  public buttonStart: ButtonView | undefined;
   constructor(model: Model, modal: ModalWindowView) {
     const parameters: ElementParameters = {
       tag: 'main',
@@ -92,12 +93,20 @@ export default class MainPageView extends View {
         }
       }
     );
-    const buttonStart = new ButtonView('button', ['button', 'button_start'], 'Start', () => {
-      //todo здесь нужно распарсить весь список опций на значения
-      const list = app.model.parseList();
-      const contents = JSON.stringify(list);
-      app.model.saveToLocalStorage('options', contents);
-    });
+    this.buttonStart = new ButtonView(
+      'a',
+      ['button', 'button_start'],
+      'Start',
+      () => {
+        //todo здесь нужно распарсить весь список опций на значения
+        const list = app.model.parseList();
+        const contents = JSON.stringify(list);
+        app.model.saveToLocalStorage('options', contents);
+        app.createGamePage();
+      },
+      { id: 'main', href: `#decision-picker`, disabled: '' }
+    );
+
     const inputFile: InputCreator = new InputCreator({
       tag: 'input',
       classNames: ['file'],
@@ -115,7 +124,7 @@ export default class MainPageView extends View {
       buttonClearList.elementCreator,
       buttonSaveList.elementCreator,
       buttonLoadList.elementCreator,
-      buttonStart.elementCreator,
+      this.buttonStart.elementCreator,
       inputFile,
     ]);
   }
