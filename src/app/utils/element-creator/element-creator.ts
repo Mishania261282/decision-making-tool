@@ -34,6 +34,10 @@ export default class ElementCreator {
     isExist(this.element).textContent = text;
   }
 
+  public setTextHtml(text: string): void {
+    isExist(this.element).innerHTML = text;
+  }
+
   public setCallback(callback: (event: Event) => void): void {
     isExist(this.element).addEventListener('click', (event: Event) => {
       callback(event);
