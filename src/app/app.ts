@@ -1,6 +1,5 @@
 import type ButtonView from './components/button/button.ts';
 import Model from './Model/model.ts';
-import isExist from './utils/is-exist.ts';
 import GamePageView from './view/pages/game-page-view/game-page-view.ts';
 import MainPageView from './view/pages/main-page-view/main-page-view.ts';
 import type View from './view/view.ts';
@@ -46,16 +45,13 @@ export default class App {
       backButton = this.gamePage.buttonBack;
       console.log(backButton);
     }
-    const event = new Event('click');
+
     globalThis.addEventListener('hashchange', () => {
       const hash = globalThis.location.hash.slice(1);
-      console.log(hash);
       if (hash === '') {
-        const button = isExist(backButton);
-        button.getHtmlElement().dispatchEvent(event);
+        this.createMainPage();
       } else if (hash === 'decision-picker') {
-        const button = isExist(startButton);
-        button.getHtmlElement().dispatchEvent(event);
+        this.createGamePage();
       }
     });
   }
