@@ -42,7 +42,7 @@ export default class ModalWindowView extends View {
     });
     this.buttonCancel = new ButtonView('button', ['button', 'button_cancel'], 'Cancel', (event) => {
       event.preventDefault();
-      this.getHtmlElement().removeAttribute('open');
+      this.getHtmlElement().remove();
     });
 
     this.buttonConfirm = new ButtonView(
@@ -56,7 +56,7 @@ export default class ModalWindowView extends View {
         const text: HTMLElement = textarea.getElement();
         app.model.pasteList(text);
         MainPageView.renderList();
-        this.getHtmlElement().removeAttribute('open');
+        this.getHtmlElement().remove();
       }
     );
 

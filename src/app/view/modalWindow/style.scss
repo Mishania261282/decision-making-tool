@@ -5,6 +5,13 @@
   background: unset;
 }
 
+.dialog::backdrop {
+  -webkit-backdrop-filter: blur(0.1875rem);
+  backdrop-filter: blur(0.1875rem);
+  transition-duration: var(--transition-duration);
+  transition-property: backdrop-filter;
+}
+
 .container {
   display: grid;
   grid-template:

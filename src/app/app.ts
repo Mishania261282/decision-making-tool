@@ -1,7 +1,6 @@
 import type ButtonView from './components/button/button.ts';
 import Model from './Model/model.ts';
 import isExist from './utils/is-exist.ts';
-import ModalWindowView from './view/modalWindow/modal-window.ts';
 import GamePageView from './view/pages/game-page-view/game-page-view.ts';
 import MainPageView from './view/pages/main-page-view/main-page-view.ts';
 import type View from './view/view.ts';
@@ -9,20 +8,25 @@ import type View from './view/view.ts';
 export default class App {
   public model: Model;
   public mainPage: View;
-  public modalWindow: ModalWindowView;
   public gamePage: GamePageView;
 
   constructor() {
     this.model = new Model();
-    this.modalWindow = new ModalWindowView();
-    this.mainPage = new MainPageView(this.model, this.modalWindow);
+    this.mainPage = new MainPageView(this.model);
     this.gamePage = new GamePageView(this.model);
   }
 
   public createMainPage(): void {
     document.body.innerHTML = '';
-    document.body.append(this.mainPage.getHtmlElement(), this.modalWindow.getHtmlElement());
+    const mainPage = this.mainPage.getHtmlElement();
+    document.body.append(mainPage);
     this.enableRouteChange();
+    // Закрытие модального - Клик на ESC
+    document.addEventListener('keydown', (event: KeyboardEvent) => {
+      if (event.code === 'Escape' && this.mainPage instanceof MainPageView) {
+        this.mainPage.modalWindow?.buttonCancel?.getHtmlElement().click();
+      }
+    });
   }
 
   public createGamePage(): void {

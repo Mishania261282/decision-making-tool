@@ -5,30 +5,27 @@ import ButtonView from '../../../components/button/button.ts';
 import ListOptionsView from '../../optionsList/list-view.ts';
 import type Model from '../../../Model/model.ts';
 import './style.scss';
-import type ModalWindowView from '../../modalWindow/modal-window.ts';
+import ModalWindowView from '../../modalWindow/modal-window.ts';
 import { app } from '../../../../main.ts';
 import InputCreator from '../../../utils/input-field/input-creator.ts';
 
 export default class MainPageView extends View {
   public static list: ListOptionsView | null = null;
   public static model: Model;
-  public static modalWindow: ModalWindowView;
   public static file: File | undefined;
   public buttonStart: ButtonView | undefined;
-  constructor(model: Model, modal: ModalWindowView) {
+  public modalWindow: ModalWindowView | undefined;
+  constructor(model: Model) {
     const parameters: ElementParameters = {
       tag: 'main',
       classNames: ['main'],
     };
     super(parameters);
     MainPageView.model = model;
-    MainPageView.modalWindow = modal;
     this.configureView();
   }
 
   public static renderList(): void {
-    console.log(MainPageView.list);
-    console.log(MainPageView.model.options);
     MainPageView.list?.setContent(MainPageView.model.options);
     console.log(MainPageView.list);
   }
@@ -56,7 +53,18 @@ export default class MainPageView extends View {
       ['button', 'button_paste-list'],
       'Paste list',
       () => {
-        MainPageView.modalWindow.getHtmlElement().setAttribute('open', 'true');
+        this.modalWindow = new ModalWindowView();
+        const modal = this.modalWindow.getHtmlElement();
+        modal.addEventListener('click', (event) => {
+          console.log(event.target);
+          if (event.target === modal) {
+            modal.remove();
+          }
+        });
+        if (modal instanceof HTMLDialogElement) {
+          document.body.append(modal);
+          modal.showModal();
+        }
       }
     );
     const buttonClearList = new ButtonView(
