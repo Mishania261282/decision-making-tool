@@ -15,4 +15,7 @@ export type ElementAttributes = {
   open?: string;
   multiple?: string;
   accept?: string;
+  'aria-label'?: string;
+  title?: string;
+  min?: string;
 };
