@@ -31,24 +31,58 @@
 .button_cancel {
   grid-area: cancel;
 }
+
 .button_confirm {
   grid-area: confirm;
 }
+
 .button_add-option {
   grid-area: add-option-button;
 }
+
 .button_paste-list {
   grid-area: paste-list-button;
 }
+
 .button_clear-list {
   grid-area: clear-list-button;
 }
+
 .button_save-list {
   grid-area: save-list-button;
 }
+
 .button_load-list {
   grid-area: load-list-button;
 }
+
 .button_start {
   grid-area: start-button;
+}
+
+.button_back {
+  grid-area: back-button;
+}
+
+.button_sound {
+  grid-area: sound-label;
+  background: url(../../../assets/images/png/value.png) no-repeat center/contain;
+}
+
+.button_sound.off {
+  background: url(../../../assets/images/png/value-none.png) no-repeat center/contain;
+}
+
+.button_pick {
+  grid-area: pick-button;
+  background: url(../../../assets/images/png/start.png) no-repeat center/contain;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:active) {
+    filter: brightness(1.1);
+  }
+}
+.button:active {
+  filter: brightness(1.05);
 }
