@@ -40,18 +40,25 @@ export default class ModalWindowView extends View {
         title with "quotes",4   ->| title with "quotes"   | 4 |`,
       },
     });
-    this.buttonCancel = new ButtonView('button', ['button', 'button_cancel'], 'Cancel', () => {
+    this.buttonCancel = new ButtonView('button', ['button', 'button_cancel'], 'Cancel', (event) => {
+      event.preventDefault();
       this.getHtmlElement().removeAttribute('open');
     });
 
-    this.buttonConfirm = new ButtonView('button', ['button', 'button_confirm'], 'Confirm', () => {
-      // удаляю все элементы из массива, каждый раз он заполняется заново из  модального окна textarea
-      app.model.dataPasteList.length = 0;
-      const text: HTMLElement = textarea.getElement();
-      app.model.pasteList(text);
-      MainPageView.renderList();
-      this.getHtmlElement().removeAttribute('open');
-    });
+    this.buttonConfirm = new ButtonView(
+      'button',
+      ['button', 'button_confirm'],
+      'Confirm',
+      (event) => {
+        event.preventDefault();
+        // удаляю все элементы из массива, каждый раз он заполняется заново из  модального окна textarea
+        app.model.dataPasteList.length = 0;
+        const text: HTMLElement = textarea.getElement();
+        app.model.pasteList(text);
+        MainPageView.renderList();
+        this.getHtmlElement().removeAttribute('open');
+      }
+    );
 
     form.addInnerElement([
       textarea,
