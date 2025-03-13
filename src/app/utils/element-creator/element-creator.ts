@@ -36,7 +36,6 @@ export default class ElementCreator {
 
   public setCallback(callback: (event: Event) => void): void {
     isExist(this.element).addEventListener('click', (event: Event) => {
-      event.preventDefault();
       callback(event);
     });
   }
