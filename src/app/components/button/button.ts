@@ -42,12 +42,6 @@ export default class ButtonView extends View {
   }
 
   protected configureView(): void {
-    // const button = new ElementCreator(this.params);
-    // this.btnsArr.forEach((btn)=>{
-    //   btn.disableButton()
-    // })
-    // console.log(this.elementHtml);
     this.getHtmlElement().addEventListener('click', this.disableButton.bind(this));
-    // return button.getElement();
   }
 }
