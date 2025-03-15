@@ -1,4 +1,3 @@
-import type ButtonView from './components/button/button.ts';
 import Model from './Model/model.ts';
 import GamePageView from './view/pages/game-page-view/game-page-view.ts';
 import MainPageView from './view/pages/main-page-view/main-page-view.ts';
@@ -35,17 +34,6 @@ export default class App {
   // TODO функция роутинга запускаем её при формировании стартовой странички
 
   private enableRouteChange(): void {
-    let startButton: ButtonView | undefined;
-    if (this.mainPage instanceof MainPageView) {
-      startButton = this.mainPage.buttonStart;
-      console.log(startButton);
-    }
-    let backButton: ButtonView | undefined;
-    if (this.gamePage instanceof GamePageView) {
-      backButton = this.gamePage.buttonBack;
-      console.log(backButton);
-    }
-
     globalThis.addEventListener('hashchange', () => {
       const hash = globalThis.location.hash.slice(1);
       if (hash === '') {
