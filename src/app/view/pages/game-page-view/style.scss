@@ -48,6 +48,11 @@
   transition-property: box-shadow;
 }
 
+.time:invalid {
+  background-color: #ff5500;
+  border: 2px solid white;
+}
+
 .banner {
   overflow-x: hidden;
   width: 100%;
@@ -66,4 +71,9 @@
 
 .banner.on {
   box-shadow: 0 0 0.25rem 0.1rem var(--color-lime);
+}
+
+.wheel {
+  max-width: 100%;
+  margin-inline: auto;
 }
