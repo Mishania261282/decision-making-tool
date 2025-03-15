@@ -47,10 +47,24 @@ export default class GamePageView extends View {
     );
     this.buttonBack.getHtmlElement().innerHTML = back();
 
+    const audio = new Audio();
+    const sound = {
+      audio: audio,
+      isSound: true,
+
+      soundPlay: (): void => {
+        if (sound.isSound) {
+          console.log(sound.audio.src);
+          sound.audio.src = `./src/app/view/pages/game-page-view/sound.mp3`;
+          console.log(sound.audio.src);
+          void audio.play();
+        }
+      },
+    };
+
     const buttonSound = new ButtonView('button', ['button', 'button_sound'], '', (event) => {
       event.preventDefault();
-      // console.log(this);
-      // isSound = !isSound;
+      sound.isSound = !sound.isSound;
       buttonSound.getHtmlElement().classList.toggle('off');
     });
 
@@ -230,6 +244,8 @@ export default class GamePageView extends View {
       drawWheel();
 
       bannerElement.textContent = String(sectors[sectorIndex].title);
+      console.log(sound);
+      sound.soundPlay();
     }
 
     // Инициализация: рисуем барабан и стрелку
