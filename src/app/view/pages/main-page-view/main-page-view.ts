@@ -29,7 +29,6 @@ export default class MainPageView extends View {
 
   public static renderList(): void {
     MainPageView.list?.setContent(MainPageView.model.options);
-    console.log(MainPageView.list);
   }
 
   public configureView(): void {
@@ -38,7 +37,7 @@ export default class MainPageView extends View {
       classNames: ['header'],
       textContent: 'Decision Making Tool',
     });
-    console.log(MainPageView.model);
+
     MainPageView.list = new ListOptionsView(MainPageView.model.options);
     MainPageView.renderList();
     const buttonAddOption = new ButtonView(
@@ -112,7 +111,8 @@ export default class MainPageView extends View {
         const list = app.model.parseList();
         const contents = JSON.stringify(list);
         app.model.saveToLocalStorage('options', contents);
-
+        // здесь у меня проверка на валидность введёных в инпуты значений
+        // если всё хорошо нужно передать в создаваемую страничку массив введённых инпутов на отрисовку на барабане
         const listFilter = list.options
           .filter((element) => element.title !== '')
           .filter((element) => element.weight !== '0');
