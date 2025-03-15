@@ -29,6 +29,7 @@ export default class App {
 
   public createGamePage(): void {
     document.body.innerHTML = '';
+    this.gamePage = new GamePageView(this.model);
     document.body.append(this.gamePage.getHtmlElement());
   }
   // TODO функция роутинга запускаем её при формировании стартовой странички
