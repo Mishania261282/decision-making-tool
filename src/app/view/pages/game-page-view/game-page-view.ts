@@ -82,7 +82,6 @@ export default class GamePageView extends View {
     label.addInnerElement([inputTime]);
 
     const buttonPick = new ButtonView('button', ['button', 'button_pick'], '', (event) => {
-      console.dir(inputTimeElement);
       if (inputTimeElement instanceof HTMLInputElement && !inputTimeElement.validity.valid) {
         return;
       } else {
@@ -131,13 +130,15 @@ export default class GamePageView extends View {
     const arrowSize = 15; // Размер стрелки
     const arrowY = 20; // Y координата вершины стрелки (над барабаном)
 
-    const sectors = [
-      { text: 'Яблоко', angle: 100, color: '#f44336' },
-      { text: 'Банан', angle: 70, color: '#ffeb3b' },
-      { text: 'Апельсин', angle: 50, color: '#ff9800' },
-      { text: 'Груша', angle: 40, color: '#8bc34a' },
-      { text: 'Киви', angle: 100, color: '#4caf50' },
-    ];
+    const options = GamePageView.model.data.options;
+    console.log(options);
+    const totalWeight = options.reduce((sum, item) => sum + Number(item.weight), 0);
+    console.log(totalWeight);
+    const sectors = options.map((item) => ({
+      color: this.generateColor(),
+      ...item,
+      angle: (360 / totalWeight) * Number(item.weight),
+    }));
 
     let rotation = 0;
     let animationId = 0;
@@ -183,7 +184,7 @@ export default class GamePageView extends View {
         isExist(context).textAlign = 'center';
         isExist(context).fillStyle = 'white';
         isExist(context).font = 'bold 16px sans-serif';
-        isExist(context).fillText(sector.text, radius / 2, 0); // Размещаем текст в центре сектора
+        isExist(context).fillText(isExist(sector.title), radius / 2, 0); // Размещаем текст в центре сектора
         isExist(context).restore(); // Восстанавливаем состояние canvas
         angle += sliceAngle;
       }
@@ -228,11 +229,14 @@ export default class GamePageView extends View {
 
       drawWheel();
 
-      bannerElement.textContent = String(sectors[sectorIndex].text);
+      bannerElement.textContent = String(sectors[sectorIndex].title);
     }
 
     // Инициализация: рисуем барабан и стрелку
     drawWheel();
+
+    //Рандомный цвет.
+
     //todo
 
     //todo
@@ -250,5 +254,15 @@ export default class GamePageView extends View {
     // };
 
     this.elementCreator.addInnerElement([header, form, banner, canvas]);
+  }
+  public generateColor(): string {
+    const hex = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e'];
+    let color = '#';
+    for (let i = 0; i < 6; i += 1) {
+      const x = Math.round(Math.random() * 14);
+      const y = hex[x];
+      color += y;
+    }
+    return color;
   }
 }
