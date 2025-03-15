@@ -18,4 +18,6 @@ export type ElementAttributes = {
   'aria-label'?: string;
   title?: string;
   min?: string;
+  width?: string;
+  height?: string;
 };
