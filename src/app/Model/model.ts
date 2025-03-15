@@ -22,7 +22,6 @@ export default class Model {
   }
   public configureView(): void {
     this.loadFromLocalStorage();
-    console.log(this.data);
     for (const option of this.data.options) {
       if (option.id !== null && option.title !== null && option.weight !== null) {
         this.createOption(option.id, option.title, option.weight);
@@ -103,8 +102,8 @@ export default class Model {
           app.model.clearList();
           // это чистит сам список опций на экране
           MainPageView.list?.elementCreator.deleteChildrenElement();
-          // todo здесь нужно распарсить файл json
-          // 1. сначала перевести в обычный формат
+          // здесь нужно распарсить файл json
+          // сначала перевести в обычный формат
           if (typeof reader.result === 'string') {
             const plain: Data = JSON.parse(reader.result);
             // здесь необходимо отрендерить новый список опций полученный из загруженного файла
@@ -138,7 +137,7 @@ export default class Model {
         });
     }
     app.model.data.lastId = this.index;
-    console.log(app.model.data);
+
     return app.model.data;
   }
 
