@@ -36,6 +36,7 @@ export default class ModalWindowEmptyView extends View {
     this.buttonCancel = new ButtonView('button', ['button', 'button_cancel'], 'Cancel', (event) => {
       event.preventDefault();
       this.getHtmlElement().remove();
+      document.body.style.overflow = `auto`;
     });
 
     div.addInnerElement([text, this.buttonCancel.elementCreator]);
