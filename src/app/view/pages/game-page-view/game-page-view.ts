@@ -9,11 +9,17 @@ import InputCreator from '../../../utils/input-field/input-creator.ts';
 import clock from '../../../../assets/images/svg/clock.ts';
 import { app } from '../../../../main.ts';
 import isExist from '../../../utils/is-exist.ts';
+import rocket from '../../../../assets/images/svg/rocket.ts';
+import speaker from '../../../../assets/images/svg/sound.ts';
+import mute from '../../../../assets/images/svg/mute.ts';
+import generateColor from '../../../utils/generate-color/generate-color.ts';
+import shuffle from '../../../utils/shuffle-array/shuffle-array.ts';
+import sound from '../../../../assets/sound/sound.ts';
+import type { Options } from '../../../models/types/options.ts';
 
 export default class GamePageView extends View {
   public static model: Model;
   public static file: File | undefined;
-  public buttonBack: ButtonView | undefined;
   constructor(model: Model) {
     const parameters: ElementParameters = {
       tag: 'main',
@@ -36,37 +42,28 @@ export default class GamePageView extends View {
       classNames: ['form'],
     });
 
-    this.buttonBack = new ButtonView(
-      'a',
-      ['button', 'button_back'],
-      '',
-      () => {
-        app.createMainPage();
-      },
-      { id: 'game', href: `#`, disabled: '' }
-    );
-    this.buttonBack.getHtmlElement().innerHTML = back();
-
-    const audio = new Audio();
-    const sound = {
-      audio: audio,
-      isSound: true,
-
-      soundPlay: (): void => {
-        if (sound.isSound) {
-          console.log(sound.audio.src);
-          sound.audio.src = `./src/app/view/pages/game-page-view/sound.mp3`;
-          console.log(sound.audio.src);
-          void audio.play();
-        }
-      },
-    };
+    const buttonBack = new ButtonView('button', ['button', 'button_back'], '', () => {
+      globalThis.location.hash = '#';
+      app.createMainPage();
+    });
+    buttonBack.getHtmlElement().innerHTML = back();
 
     const buttonSound = new ButtonView('button', ['button', 'button_sound'], '', (event) => {
       event.preventDefault();
       sound.isSound = !sound.isSound;
-      buttonSound.getHtmlElement().classList.toggle('off');
+      app.model.saveToLocalStorage('isSound', JSON.stringify(sound.isSound));
+      buttonSound.elementCreator.deleteChildrenElement();
+      if (sound.isSound) {
+        buttonSound.elementCreator.setTextHtml(speaker());
+      } else {
+        buttonSound.elementCreator.setTextHtml(mute());
+      }
     });
+    if (sound.isSound) {
+      buttonSound.elementCreator.setTextHtml(speaker());
+    } else {
+      buttonSound.elementCreator.setTextHtml(mute());
+    }
 
     const label = new ElementCreator({
       tag: 'label',
@@ -74,32 +71,46 @@ export default class GamePageView extends View {
       textContent: '',
       attributes: { 'aria-label': 'Duration', title: 'Duration' },
     });
+
     const inputTime = new InputCreator({
       tag: 'input',
       classNames: ['time'],
       attributes: {
         type: 'number',
-        value: '16',
+        value: '7',
         name: 'duration',
         min: '5',
         required: '',
         placeholder: 'sec',
       },
       textContent: '',
-      callback: (): void => {
-        console.log(this);
-      },
     });
-    const inputTimeElement = inputTime.getElement();
 
-    label.getElement().innerHTML = clock();
+    const inputTimeElement = inputTime.getElement();
+    label.getElement().innerHTML = clock(); // добавляю svg
     label.addInnerElement([inputTime]);
 
     const buttonPick = new ButtonView('button', ['button', 'button_pick'], '', (event) => {
       if (inputTimeElement instanceof HTMLInputElement && !inputTimeElement.validity.valid) {
-        return;
+        return; // если время введено валидно запускаю барабан
       } else {
         event.preventDefault();
+        const backButton = buttonBack.getHtmlElement();
+        const soundButton = buttonSound.getHtmlElement();
+        const pickButton = buttonPick.getHtmlElement();
+        const timeInput = inputTime.getElement();
+        if (
+          soundButton instanceof HTMLButtonElement &&
+          pickButton instanceof HTMLButtonElement &&
+          backButton instanceof HTMLButtonElement &&
+          timeInput instanceof HTMLInputElement
+        ) {
+          soundButton.disabled = true;
+          pickButton.disabled = true;
+          backButton.disabled = true;
+          timeInput.disabled = true;
+        }
+
         if (!isSpinning) {
           startTime = Date.now();
           isSpinning = true;
@@ -107,8 +118,11 @@ export default class GamePageView extends View {
         }
       }
     });
+
+    buttonPick.elementCreator.setTextHtml(rocket());
+
     form.addInnerElement([
-      isExist(this.buttonBack).elementCreator,
+      isExist(buttonBack).elementCreator,
       buttonSound.elementCreator,
       label,
       buttonPick.elementCreator,
@@ -120,11 +134,12 @@ export default class GamePageView extends View {
       textContent: 'PRESS START BUTTON',
     });
     const bannerElement = banner.getElement();
+
     const canvas = new ElementCreator({
       tag: 'canvas',
       classNames: ['wheel'],
       textContent: '',
-      attributes: { width: '400', height: '400' },
+      attributes: { width: '500', height: '500' },
     });
 
     const canvasElement = canvas.getElement();
@@ -141,23 +156,16 @@ export default class GamePageView extends View {
       arrowX = centerX; // X координата вершины стрелки (над центром барабана)
     }
 
+    const sectors = this.getValidOptionsArray();
     const arrowSize = 15; // Размер стрелки
     const arrowY = 20; // Y координата вершины стрелки (над барабаном)
-
-    const options = GamePageView.model.data.options;
-    console.log(options);
-    const totalWeight = options.reduce((sum, item) => sum + Number(item.weight), 0);
-    console.log(totalWeight);
-    const sectors = options.map((item) => ({
-      color: this.generateColor(),
-      ...item,
-      angle: (360 / totalWeight) * Number(item.weight),
-    }));
-
+    const centerCircleRadius = 15; // Радиус кружка в центре
     let rotation = 0;
     let animationId = 0;
     let startTime = 0;
     let isSpinning = false;
+
+    this.formatTitle(sectors);
 
     function drawArrow(): void {
       isExist(context).beginPath();
@@ -165,17 +173,29 @@ export default class GamePageView extends View {
       isExist(context).lineTo(arrowX - arrowSize, -(arrowY + arrowSize));
       isExist(context).lineTo(arrowX + arrowSize, -(arrowY + arrowSize));
       isExist(context).closePath();
-      isExist(context).fillStyle = 'black';
+      isExist(context).fillStyle = 'red';
       isExist(context).fill();
+      isExist(context).strokeStyle = 'white'; // Добавляем обводку для границ секторов
+      isExist(context).lineWidth = 2;
+      isExist(context).stroke();
     }
 
-    function drawWheel(): void {
+    function drawCenterCircle(): void {
+      isExist(context).beginPath();
+      isExist(context).arc(centerX, centerY, centerCircleRadius, 0, 2 * Math.PI);
+      isExist(context).fillStyle = 'white';
+      isExist(context).fill();
+      isExist(context).strokeStyle = 'black';
+      isExist(context).lineWidth = 1;
+      isExist(context).stroke();
+    }
+
+    const drawWheel = (): void => {
       if (canvasElement instanceof HTMLCanvasElement) {
         isExist(context).clearRect(0, 0, canvasElement.width, canvasElement.height);
       }
 
-      let angle = 36.125;
-
+      let angle = 0;
       for (const sector of sectors) {
         const sliceAngle = (sector.angle / 360) * 2 * Math.PI; // Преобразуем градусы в радианы
         isExist(context).beginPath();
@@ -198,22 +218,23 @@ export default class GamePageView extends View {
         isExist(context).textAlign = 'center';
         isExist(context).fillStyle = 'white';
         isExist(context).font = 'bold 16px sans-serif';
-        isExist(context).fillText(isExist(sector.title), radius / 2, 0); // Размещаем текст в центре сектора
+        isExist(context).fillText(isExist(sector.title), radius / 1.8, 0); // Размещаем текст в центре сектора
+        isExist(context).strokeStyle = 'white'; // Добавляем обводку для границ секторов
+        isExist(context).lineWidth = 1;
+        isExist(context).stroke();
         isExist(context).restore(); // Восстанавливаем состояние canvas
         angle += sliceAngle;
       }
 
       drawArrow();
-    }
+      drawCenterCircle();
+    };
 
     function spin(): void {
+      bannerElement.classList.remove('bright');
       let duration = 0;
       if (inputTimeElement instanceof HTMLInputElement) {
         duration = Number.parseInt(inputTimeElement.value);
-      }
-      if (Number.isNaN(duration) || duration <= 0) {
-        alert('Введите корректное количество секунд.');
-        return;
       }
 
       const currentTime = Date.now();
@@ -224,11 +245,25 @@ export default class GamePageView extends View {
         const progress = elapsedTime / duration;
         const speed = Math.cos(progress * Math.PI) / 2 + 0.5; // От 0.5 до 1, затем к 0.5
 
-        rotation += speed * 0.1; // Скорость вращения
+        rotation += speed * 0.25; // Скорость вращения
 
         drawWheel();
+        const finalRotation = rotation % (2 * Math.PI);
+        const finalDegree = (finalRotation * 180) / Math.PI;
+        const copiedSectors = structuredClone(sectors);
+        for (const element of copiedSectors) {
+          element.startAngle += finalDegree;
+          element.endAngle += finalDegree;
+        }
+        const winningSector = copiedSectors.find((sector) => {
+          return finalDegree <= 270
+            ? 270 >= sector.startAngle && 270 < sector.endAngle
+            : 630 >= sector.startAngle && 630 < sector.endAngle;
+        });
+        bannerElement.textContent = String(winningSector?.title);
         animationId = requestAnimationFrame(spin);
       } else {
+        sound.soundPlay();
         stopSpin();
       }
     }
@@ -238,47 +273,73 @@ export default class GamePageView extends View {
       isSpinning = false;
       // Случайная остановка
       const finalRotation = rotation % (2 * Math.PI);
-      const sectorAngle = (2 * Math.PI) / sectors.length;
-      const sectorIndex = Math.floor((2 * Math.PI - finalRotation) / sectorAngle) % sectors.length;
+      const finalDegree = (finalRotation * 180) / Math.PI;
+
+      const copiedSectors = structuredClone(sectors);
+      for (const element of copiedSectors) {
+        element.startAngle += finalDegree;
+        element.endAngle += finalDegree;
+      }
+
+      const winningSector = copiedSectors.find((sector) => {
+        return finalDegree <= 270
+          ? 270 >= sector.startAngle && 270 < sector.endAngle
+          : 630 >= sector.startAngle && 630 < sector.endAngle;
+      });
 
       drawWheel();
-
-      bannerElement.textContent = String(sectors[sectorIndex].title);
-      console.log(sound);
-      sound.soundPlay();
+      bannerElement.classList.add('bright');
+      bannerElement.textContent = String(winningSector?.title);
+      const backButton = buttonBack.getHtmlElement();
+      const soundButton = buttonSound.getHtmlElement();
+      const pickButton = buttonPick.getHtmlElement();
+      const timeInput = inputTime.getElement();
+      if (
+        soundButton instanceof HTMLButtonElement &&
+        pickButton instanceof HTMLButtonElement &&
+        backButton instanceof HTMLButtonElement &&
+        timeInput instanceof HTMLInputElement
+      ) {
+        soundButton.disabled = false;
+        pickButton.disabled = false;
+        backButton.disabled = false;
+        timeInput.disabled = false;
+      }
     }
 
     // Инициализация: рисуем барабан и стрелку
     drawWheel();
 
-    //Рандомный цвет.
-
-    //todo
-
-    //todo
-    // mute.addEventListener('click', () => {
-    //   isSound = !isSound;
-    //   mute.classList.toggle('off');
-    // });
-
-    // const soundInTheGame = (isSound, i) => {
-    //   if (isSound) {
-    //     const audio = new Audio();
-    //     audio.src = `./assets/${i}.mp3`;
-    //     audio.play();
-    //   }
-    // };
-
     this.elementCreator.addInnerElement([header, form, banner, canvas]);
   }
-  public generateColor(): string {
-    const hex = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e'];
-    let color = '#';
-    for (let i = 0; i < 6; i += 1) {
-      const x = Math.round(Math.random() * 14);
-      const y = hex[x];
-      color += y;
+  public getValidOptionsArray(): Options[] {
+    const options = GamePageView.model.data.options;
+    shuffle(options);
+    let startAngle = 0;
+    const totalWeight = options.reduce((sum, item) => sum + Number(item.weight), 0);
+
+    const sectors = options.map((item) => {
+      const angle = (360 / totalWeight) * Number(item.weight);
+      const result = {
+        color: generateColor(),
+        ...item,
+        startAngle: startAngle,
+        endAngle: startAngle + angle,
+        angle: angle,
+      };
+      startAngle += angle;
+      return result;
+    });
+    return sectors;
+  }
+  public formatTitle(sectors: Options[]): void {
+    for (const sector of sectors) {
+      if (isExist(sector.title?.length) >= 15) {
+        sector.title = isExist(sector.title).slice(1, 20).padEnd(25, '.');
+      }
+      if (sector.angle < 20) {
+        sector.title = '';
+      }
     }
-    return color;
   }
 }
