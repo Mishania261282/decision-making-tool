@@ -35,22 +35,12 @@ export default class OptionView extends View {
         name: 'title',
       },
       textContent: title,
-      callback: (): void => {
-        const asd = this.elementCreator.getElement.bind(inputTitle);
-        const r = asd();
-        if (r instanceof HTMLInputElement) {
-          console.log(r.value);
-        }
-      },
     });
     const inputWeight = new InputCreator({
       tag: 'input',
       classNames: ['weight'],
       attributes: { type: 'number', value: weight, placeholder: 'Weight', name: 'weight' },
       textContent: weight,
-      callback: (): void => {
-        console.log(this);
-      },
     });
     const buttonDeleteOption = new ButtonView(
       'button',
