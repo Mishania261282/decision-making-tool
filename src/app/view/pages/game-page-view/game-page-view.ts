@@ -14,8 +14,8 @@ import speaker from '../../../../assets/images/svg/sound.ts';
 import mute from '../../../../assets/images/svg/mute.ts';
 import generateColor from '../../../utils/generate-color/generate-color.ts';
 import shuffle from '../../../utils/shuffle-array/shuffle-array.ts';
-import sound from '../../../../assets/sound/sound.ts';
 import type { Options } from '../../../models/types/options.ts';
+import sound from './sound/sound.ts';
 
 export default class GamePageView extends View {
   public static model: Model;
