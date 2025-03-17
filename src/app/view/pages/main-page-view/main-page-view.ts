@@ -56,9 +56,11 @@ export default class MainPageView extends View {
       () => {
         this.modalWindow = new ModalWindowView();
         const modal = this.modalWindow.getHtmlElement();
+        document.body.style.overflow = `hidden`;
         modal.addEventListener('click', (event) => {
           if (event.target === modal) {
             modal.remove();
+            document.body.style.overflow = `auto`;
           }
         });
         if (modal instanceof HTMLDialogElement) {
@@ -101,40 +103,34 @@ export default class MainPageView extends View {
         }
       }
     );
-    this.buttonStart = new ButtonView(
-      'a',
-      ['button', 'button_start'],
-      'Start',
-      (event) => {
-        event.preventDefault();
-        //todo здесь нужно распарсить весь список опций на значения
-        const list = app.model.parseList();
-        const contents = JSON.stringify(list);
-        app.model.saveToLocalStorage('options', contents);
-        // здесь у меня проверка на валидность введёных в инпуты значений
-        // если всё хорошо нужно передать в создаваемую страничку массив введённых инпутов на отрисовку на барабане
-        const listFilter = list.options
-          .filter((element) => element.title !== '')
-          .filter((element) => element.weight !== '0');
-        if (listFilter.length < 2) {
-          this.modalWindowEmpty = new ModalWindowEmptyView();
-          const modalEmpty = this.modalWindowEmpty.getHtmlElement();
-          if (modalEmpty instanceof HTMLDialogElement) {
-            document.body.append(modalEmpty);
-            modalEmpty.showModal();
-          }
-          modalEmpty.addEventListener('click', (event) => {
-            if (event.target === modalEmpty) {
-              modalEmpty.remove();
-            }
-          });
-        } else {
-          globalThis.location.hash = '#decision-picker';
-          app.createGamePage();
+    this.buttonStart = new ButtonView('button', ['button', 'button_start'], 'Start', () => {
+      //todo здесь нужно распарсить весь список опций на значения
+      const list = app.model.parseList();
+      const contents = JSON.stringify(list);
+      app.model.saveToLocalStorage('options', contents);
+      // здесь у меня проверка на валидность введёных в инпуты значений
+      // если всё хорошо нужно передать в создаваемую страничку массив введённых инпутов на отрисовку на барабане
+      const listFilter = list.options
+        .filter((element) => element.title !== '')
+        .filter((element) => element.weight !== '0');
+      if (listFilter.length < 2) {
+        this.modalWindowEmpty = new ModalWindowEmptyView();
+        const modalEmpty = this.modalWindowEmpty.getHtmlElement();
+        if (modalEmpty instanceof HTMLDialogElement) {
+          document.body.append(modalEmpty);
+          modalEmpty.showModal();
+          document.body.style.overflow = `hidden`;
         }
-      },
-      { id: 'main', href: `#decision-picker`, disabled: '' }
-    );
+        modalEmpty.addEventListener('click', (event) => {
+          if (event.target === modalEmpty) {
+            modalEmpty.remove();
+            document.body.style.overflow = `auto`;
+          }
+        });
+      } else {
+        globalThis.location.hash = '#decision-picker';
+      }
+    });
 
     const inputFile: InputCreator = new InputCreator({
       tag: 'input',
