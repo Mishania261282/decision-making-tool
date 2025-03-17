@@ -7,6 +7,8 @@ if (hash === '') {
   app.createMainPage();
 } else if (hash === 'decision-picker') {
   app.createGamePage();
+} else {
+  app.createWrongPage();
 }
 
 window.addEventListener('unload', function () {
