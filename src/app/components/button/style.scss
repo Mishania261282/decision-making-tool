@@ -61,22 +61,23 @@
 }
 
 .button_back {
+  width: 40px;
   grid-area: back-button;
 }
 
 .button_sound {
   width: 40px;
   grid-area: sound-label;
-  background: url(../../../assets/images/png/value.png) no-repeat center/contain;
+  // background: url(../../../assets/images/png/value.png) no-repeat center/contain;
 }
 
 .button_sound.off {
-  background: url(../../../assets/images/png/value-none.png) no-repeat center/contain;
+  // background: url(../../../assets/images/png/value-none.png) no-repeat center/contain;
 }
 
 .button_pick {
   grid-area: pick-button;
-  background: url(../../../assets/images/png/start.png) no-repeat center/contain;
+  // background: url(../../../assets/images/png/start.png) no-repeat center/contain;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -86,4 +87,8 @@
 }
 .button:active {
   filter: brightness(1.05);
+}
+
+button:disabled {
+  pointer-events: none;
 }
