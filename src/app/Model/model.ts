@@ -45,21 +45,21 @@ export default class Model {
 
   public pasteList(text: HTMLElement): void {
     if (text instanceof HTMLTextAreaElement) {
-      const array = text.value.split(/\r\n|\r|\n/g);
-      for (const element of array) {
+      const string = text.value.split(/\r\n|\r|\n/g);
+      for (const element of string) {
         const parts = element.split(',');
-        const p1 = parts.slice(0, -1).join(',').trim();
-        let p2 = parts.at(-1);
-        if (p2 !== undefined) {
-          p2 = p2.trim();
+        const title = parts.slice(0, -1).join(',').trim();
+        let weight = parts.at(-1);
+        if (weight !== undefined) {
+          weight = weight.trim();
         }
-        app.model.dataPasteList.push([p1, p2]);
+        app.model.dataPasteList.push([title, weight]);
       }
     }
     // создаём option и складываем их в массив options, чтобы потом отрендарить его
     // сейчас в массиве options будут старые и уже новые из модального окна options
     for (const element of app.model.dataPasteList) {
-      if (element[0] && element[1]) MainPageView.model.createOption('', element[0], element[1]);
+      MainPageView.model.createOption('', (element[0] = ''), (element[1] = ''));
     }
     // очищаем textarea после выхода из модального окна
     if (text instanceof HTMLTextAreaElement) text.value = '';
