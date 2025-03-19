@@ -59,7 +59,13 @@ export default class Model {
     // создаём option и складываем их в массив options, чтобы потом отрендарить его
     // сейчас в массиве options будут старые и уже новые из модального окна options
     for (const element of app.model.dataPasteList) {
-      MainPageView.model.createOption('', (element[0] = ''), (element[1] = ''));
+      if (
+        (element[0] && element[1]) ||
+        (element[0] === '' && element[1] === '') ||
+        (element[0] === '' && element[1]) ||
+        (element[0] && element[1] === '')
+      )
+        MainPageView.model.createOption('', element[0], element[1]);
     }
     // очищаем textarea после выхода из модального окна
     if (text instanceof HTMLTextAreaElement) text.value = '';
