@@ -28,7 +28,7 @@ export default class MainPageView extends View {
   }
 
   public static renderList(): void {
-    MainPageView.list?.setContent(MainPageView.model.options);
+    MainPageView.list?.setContent(MainPageView.model.getOptions);
   }
 
   public configureView(): void {
@@ -38,7 +38,7 @@ export default class MainPageView extends View {
       textContent: 'Decision Making Tool',
     });
 
-    MainPageView.list = new ListOptionsView(MainPageView.model.options);
+    MainPageView.list = new ListOptionsView(MainPageView.model.getOptions);
     MainPageView.renderList();
     const buttonAddOption = new ButtonView(
       'button',

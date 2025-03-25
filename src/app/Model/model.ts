@@ -9,17 +9,21 @@ declare namespace globalThis {
 }
 
 export default class Model {
-  public index = 1;
-  public options: ElementCreator[] = [];
-  public data: Data = {
+  private index = 1;
+  private options: ElementCreator[] = [];
+  private data: Data = {
     options: [],
     lastId: 1,
   };
-  public dataPasteList: (string | undefined)[][] = [];
+  private dataPasteList: (string | undefined)[][] = [];
 
   constructor() {
     this.configureView();
   }
+  public get getOptions(): ElementCreator[] {
+    return this.options;
+  }
+
   public configureView(): void {
     this.loadFromLocalStorage();
     for (const option of this.data.options) {
