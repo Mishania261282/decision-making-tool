@@ -1,12 +1,11 @@
-import { app } from '../../main';
 import type { Data } from '../models/types/data';
 import type { FileOptions } from '../models/types/file-options';
 import type ElementCreator from '../utils/element-creator/element-creator';
+import isExist from '../utils/is-exist';
+import isOptionArray from '../utils/is-json';
 import OptionView from '../view/optionView/option-view';
 import MainPageView from '../view/pages/main-page-view/main-page-view';
-declare namespace globalThis {
-  const showSaveFilePicker: (options: FileOptions) => Promise<FileSystemFileHandle>;
-}
+import { globalThis } from '../models/types/global-this';
 
 export default class Model {
   private index = 1;
@@ -15,6 +14,7 @@ export default class Model {
     options: [],
     lastId: 1,
   };
+
   private dataPasteList: (string | undefined)[][] = [];
 
   constructor() {
@@ -24,20 +24,23 @@ export default class Model {
     return this.options;
   }
 
+  public get getData(): Data {
+    return this.data;
+  }
+
   public configureView(): void {
     this.loadFromLocalStorage();
     for (const option of this.data.options) {
-      if (option.id !== null && option.title !== null && option.weight !== null) {
-        this.createOption(option.id, option.title, option.weight);
-      }
+      this.createOption(option.id, option.title, option.weight);
     }
     this.index = this.data.lastId;
   }
 
   public createOption(id: string, title: string, weight: string): void {
     this.index += 1;
+    const index = String(this.index);
     if (id === '') {
-      id = '#' + String(this.index);
+      id = `#${index}`;
     }
     const option = new OptionView(id, title, weight);
     this.options.push(option.elementCreator);
@@ -47,22 +50,33 @@ export default class Model {
     this.options = this.options.filter((currentOption) => currentOption !== option.elementCreator);
   }
 
-  public pasteList(text: HTMLElement): void {
-    if (text instanceof HTMLTextAreaElement) {
-      const string = text.value.split(/\r\n|\r|\n/g);
-      for (const element of string) {
-        const parts = element.split(',');
+  public pasteList(textElement: HTMLElement): void {
+    if (textElement instanceof HTMLTextAreaElement) {
+      const optionStringArray = textElement.value.split(/\r\n|\r|\n/g);
+
+      for (const optionString of optionStringArray) {
+        const parts = optionString.split(',');
         const title = parts.slice(0, -1).join(',').trim();
         let weight = parts.at(-1);
         if (weight !== undefined) {
           weight = weight.trim();
         }
-        app.model.dataPasteList.push([title, weight]);
+        this.dataPasteList.push([title, weight]);
       }
     }
     // создаём option и складываем их в массив options, чтобы потом отрендарить его
     // сейчас в массиве options будут старые и уже новые из модального окна options
-    for (const element of app.model.dataPasteList) {
+
+    this.addPasteListToOptions();
+
+    // очищаем textarea после выхода из модального окна
+    if (textElement instanceof HTMLTextAreaElement) {
+      textElement.value = '';
+    }
+  }
+
+  public addPasteListToOptions(): void {
+    for (const element of this.dataPasteList) {
       if (
         (element[0] && element[1]) ||
         (element[0] === '' && element[1] === '') ||
@@ -71,84 +85,87 @@ export default class Model {
       )
         MainPageView.model.createOption('', element[0], element[1]);
     }
-    // очищаем textarea после выхода из модального окна
-    if (text instanceof HTMLTextAreaElement) text.value = '';
   }
 
   public clearList(): void {
     this.index = 0;
-    this.options = this.options = [];
+    this.options = [];
   }
 
   public async saveList(): Promise<void> {
-    const options: FileOptions = {
-      types: [
-        {
-          description: 'Text file',
-          accept: { 'text/plain': ['.json'] },
-        },
-      ],
-    };
-    const handler = await globalThis.showSaveFilePicker(options);
-    const writable = await handler.createWritable();
-    // Write the contents of the file to the stream.
-    const list = app.model.parseList();
-    const contents = JSON.stringify(list);
-    await writable.write(contents);
-    // Close the file and write the contents to disk.
-    await writable.close();
+    try {
+      const options: FileOptions = {
+        types: [
+          {
+            description: 'Text file',
+            accept: { 'text/plain': ['.json'] },
+          },
+        ],
+      };
+      const handler = await globalThis.showSaveFilePicker(options);
+      const writable = await handler.createWritable();
+      // Запишите содержимое файла в поток
+      const list = this.parseList();
+      const contents = JSON.stringify(list);
+      await writable.write(contents);
+      // Закройте файл и запишите его содержимое на диск.
+      await writable.close();
+    } catch (error) {
+      console.error(error);
+    }
   }
 
   public loadList(event: Event): void {
     if (event.target !== null && event.target instanceof HTMLInputElement) {
-      const fileList = event.target.files;
-      const reader: FileReader = new FileReader();
-      if (fileList !== null) {
-        MainPageView.file = fileList[0];
-        reader.readAsText(MainPageView.file, 'utf16');
-        reader.addEventListener('load', function () {
-          // я должен очистить весь список опций на экране
-          // это чистит массив options
-          app.model.clearList();
-          // это чистит сам список опций на экране
-          MainPageView.list?.elementCreator.deleteChildrenElement();
-          // здесь нужно распарсить файл json
-          // сначала перевести в обычный формат
-          if (typeof reader.result === 'string') {
-            const plain: Data = JSON.parse(reader.result);
-            // здесь необходимо отрендерить новый список опций полученный из загруженного файла
-            for (const element of plain.options) {
-              if (element.id !== null && element.title !== null && element.weight !== null) {
-                app.model.createOption(element.id, element.title, element.weight);
+      try {
+        const fileList = event.target.files;
+        const reader: FileReader = new FileReader();
+        console.log(reader);
+        if (fileList !== null) {
+          MainPageView.file = fileList[0];
+          reader.readAsText(MainPageView.file, 'utf16');
+          reader.addEventListener('load', () => {
+            // я должен очистить весь список опций на экране
+            // это чистит массив
+            this.clearList();
+            // это чистит сам список опций на экране
+            MainPageView.list?.elementCreator.deleteChildrenElement();
+            // здесь нужно распарсить файл json
+            // сначала перевести в обычный формат
+            if (typeof reader.result === 'string') {
+              const plain: Data = JSON.parse(reader.result);
+              // здесь необходимо отрендерить новый список опций полученный из загруженного файла
+              for (const element of plain.options) {
+                this.createOption(element.id, element.title, element.weight);
               }
+              this.index = plain.lastId;
+              MainPageView.renderList();
             }
-            app.model.index = plain.lastId;
-            MainPageView.renderList();
-          }
-        });
+          });
+        }
+      } catch (error) {
+        console.log(error);
       }
     }
   }
 
-  //   public start() {}
-
   public parseList(): Data {
-    const options = app.model.options.map((item) => item.getElement());
-    app.model.data.options.length = 0;
+    const options = this.options.map((item) => item.getElement());
+    this.data.options = [];
     for (const option of options) {
       if (
         option.children[1] instanceof HTMLInputElement &&
         option.children[2] instanceof HTMLInputElement
       )
-        app.model.data.options.push({
-          id: option.children[0].textContent,
+        this.data.options.push({
+          id: isExist(option.children[0].textContent),
           title: option.children[1].value,
           weight: option.children[2].value,
         });
     }
-    app.model.data.lastId = this.index;
+    this.data.lastId = this.index;
 
-    return app.model.data;
+    return this.data;
   }
 
   public saveToLocalStorage(key: string, data: string): void {
@@ -156,9 +173,16 @@ export default class Model {
   }
 
   public loadFromLocalStorage(): void {
-    const data =
-      localStorage.getItem('options') ??
-      '{"options": [{"id":"1","title":"","weight":""}],"lastId": 1}';
-    this.data = JSON.parse(data);
+    const API_KEY_OPTIONS: string = import.meta.env.VITE_API_KEY_OPTIONS;
+    const data = localStorage.getItem(isExist(API_KEY_OPTIONS));
+    try {
+      const parseData: unknown = JSON.parse(isExist(data));
+      if (!isOptionArray(parseData)) {
+        throw new Error('Данные не соответствуют ожидаемой структуре Option[]');
+      }
+    } catch (error: unknown) {
+      console.log(error);
+      this.data = { options: [{ id: '#1', title: '', weight: '' }], lastId: 1 };
+    }
   }
 }

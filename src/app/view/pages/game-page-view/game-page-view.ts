@@ -313,7 +313,7 @@ export default class GamePageView extends View {
     this.elementCreator.addInnerElement([header, form, banner, canvas]);
   }
   public getValidOptionsArray(): Options[] {
-    const options = GamePageView.model.data.options;
+    const options = GamePageView.model.getData.options;
     shuffle(options);
     let startAngle = 0;
     const totalWeight = options.reduce((sum, item) => sum + Number(item.weight), 0);

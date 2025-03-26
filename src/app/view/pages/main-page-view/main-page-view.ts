@@ -94,7 +94,7 @@ export default class MainPageView extends View {
       () => {
         const inputFileElement = inputFile.getElement();
         inputFileElement.click();
-        inputFileElement.addEventListener('change', app.model.loadList.bind(this));
+        inputFileElement.addEventListener('change', app.model.loadList.bind(MainPageView.model));
         // обнуляю значение инпута,удаляю значение выбранного файла внутри него, если этого не сделать,
         // список опций при загрузке не будет обновляться если кликать на тот же файл, потому что он будет
         // всегда значением value в инпуте
