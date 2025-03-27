@@ -3,8 +3,6 @@ import ElementCreator from '../../utils/element-creator/element-creator.ts';
 import type { ElementParameters } from '../../models/types/parameters.ts';
 import './style.scss';
 import ButtonView from '../../components/button/button.ts';
-// import { app } from '../../../main.ts';
-// import MainPageView from '../pages/main-page-view/main-page-view.ts';
 
 export default class ModalWindowEmptyView extends View {
   public buttonCancel: ButtonView | undefined;
