@@ -2,9 +2,9 @@ import type { Data } from '../models/types/data';
 import type { FileOptions } from '../models/types/file-options';
 import type ElementCreator from '../utils/element-creator/element-creator';
 import isExist from '../utils/is-exist';
-import isOptionArray from '../utils/is-json';
 import OptionView from '../view/optionView/option-view';
 import MainPageView from '../view/pages/main-page-view/main-page-view';
+import isDataValid from '../utils/is-data-valid';
 
 export default class Model {
   private index = 1;
@@ -183,9 +183,11 @@ export default class Model {
     const data = localStorage.getItem(isExist(API_KEY_OPTIONS));
     try {
       const parseData: unknown = JSON.parse(isExist(data));
-      if (!isOptionArray(parseData)) {
+      if (!isDataValid(parseData)) {
         throw new Error('Данные не соответствуют ожидаемой структуре Option[]');
       }
+
+      this.data = parseData;
     } catch (error: unknown) {
       console.log(error);
       this.data = { options: [{ id: '#1', title: '', weight: '' }], lastId: 1 };
