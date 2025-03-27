@@ -7,29 +7,29 @@ import { app } from '../../../main.ts';
 import MainPageView from '../pages/main-page-view/main-page-view.ts';
 
 export default class OptionView extends View {
-  constructor(id: string, title = '', weight = '') {
+  constructor(optionId: string, title = '', weight = '') {
     const parameters = {
       tag: 'li',
       classNames: ['option'],
     };
     super(parameters);
 
-    this.configureView(id, title, weight);
+    this.configureView(optionId, title, weight);
   }
 
-  public configureView(id: string, title: string, weight: string): void {
+  public configureView(optionId: string, title: string, weight: string): void {
     const label = new ElementCreator({
       tag: 'label',
       classNames: ['label'],
-      attributes: { for: `option-${id}` },
-      textContent: id,
+      attributes: { for: `option-${optionId}` },
+      textContent: optionId,
     });
     const inputTitle = new InputCreator({
       tag: 'input',
       classNames: ['title'],
       attributes: {
         type: 'text',
-        id: `option-${id}`,
+        id: `option-${optionId}`,
         value: title,
         placeholder: 'Title',
         name: 'title',
