@@ -4,7 +4,7 @@ import type { Callback } from '../../models/types/callback.ts';
 import './style.scss';
 
 export default class ButtonView extends View {
-  private btnsArr!: ButtonView[];
+  private relatedButtons: ButtonView[] = [];
 
   constructor(
     tag: string,
@@ -12,7 +12,7 @@ export default class ButtonView extends View {
     textContent: string,
     callback: Callback,
     attributes?: ElementAttributes,
-    btnsArray: ButtonView[] = []
+    relatedButtons: ButtonView[] = []
   ) {
     const parameters = {
       tag,
@@ -22,7 +22,7 @@ export default class ButtonView extends View {
       attributes,
     };
     super(parameters);
-    this.btnsArr = btnsArray;
+    this.relatedButtons = relatedButtons;
     this.configureView();
   }
 
@@ -32,8 +32,8 @@ export default class ButtonView extends View {
   }
 
   protected disableButton(): void {
-    if (this.btnsArr.length > 1) {
-      this.btnsArr.forEach((buttonElement) => {
+    if (this.relatedButtons.length > 1) {
+      this.relatedButtons.forEach((buttonElement) => {
         buttonElement.allowButton();
       });
       this.getHtmlElement().setAttribute('disabled', '');
