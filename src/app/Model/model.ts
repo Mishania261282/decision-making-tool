@@ -5,7 +5,6 @@ import isExist from '../utils/is-exist';
 import isOptionArray from '../utils/is-json';
 import OptionView from '../view/optionView/option-view';
 import MainPageView from '../view/pages/main-page-view/main-page-view';
-import { globalThis } from '../models/types/global-this';
 
 export default class Model {
   private index = 1;
@@ -102,7 +101,7 @@ export default class Model {
           },
         ],
       };
-      const handler = await globalThis.showSaveFilePicker(options);
+      const handler = await showSaveFilePicker(options);
       const writable = await handler.createWritable();
       // Запишите содержимое файла в поток
       const list = this.parseList();
