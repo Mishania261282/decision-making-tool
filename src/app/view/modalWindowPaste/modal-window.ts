@@ -53,7 +53,7 @@ export default class ModalWindowView extends View {
       (event) => {
         event.preventDefault();
         // удаляю все элементы из массива, каждый раз он заполняется заново из  модального окна textarea
-        app.model.dataPasteList.length = 0;
+        app.model.getDataPasteList.length = 0;
         const text: HTMLElement = textarea.getElement();
         app.model.pasteList(text);
         MainPageView.renderList();
