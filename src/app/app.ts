@@ -15,12 +15,6 @@ export default class App {
     this.mainPage = new MainPageView(this.model);
     this.gamePage = new GamePageView(this.model);
     this.wrongPage = new WrongPageView(this.model);
-  }
-
-  public createMainPage(): void {
-    document.body.innerHTML = '';
-    const mainPage = this.mainPage.getHtmlElement();
-    document.body.append(mainPage);
     this.enableRouteChange();
     // Закрытие модального - Клик на ESC
     document.addEventListener('keydown', (event: KeyboardEvent) => {
@@ -29,6 +23,12 @@ export default class App {
         document.body.style.overflow = `auto`;
       }
     });
+  }
+
+  public createMainPage(): void {
+    document.body.innerHTML = '';
+    const mainPage = this.mainPage.getHtmlElement();
+    document.body.append(mainPage);
   }
 
   public createGamePage(): void {
@@ -41,18 +41,22 @@ export default class App {
     document.body.innerHTML = '';
     document.body.append(this.wrongPage.getHtmlElement());
   }
-  // TODO функция роутинга запускаем её при формировании стартовой странички
+  // функция роутинга запускаем её при формировании стартовой странички
 
   private enableRouteChange(): void {
     globalThis.addEventListener('hashchange', () => {
-      const hash = globalThis.location.hash.slice(1);
-      if (hash === '') {
-        this.createMainPage();
-      } else if (hash === 'decision-picker') {
-        this.createGamePage();
-      } else {
-        this.createWrongPage();
-      }
+      this.routing();
     });
+  }
+
+  private routing(): void {
+    const hash = globalThis.location.hash.slice(1);
+    if (hash === '') {
+      this.createMainPage();
+    } else if (hash === 'decision-picker') {
+      this.createGamePage();
+    } else {
+      this.createWrongPage();
+    }
   }
 }
