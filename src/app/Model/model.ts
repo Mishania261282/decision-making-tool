@@ -119,7 +119,6 @@ export default class Model {
       try {
         const fileList = event.target.files;
         const reader: FileReader = new FileReader();
-        console.log(reader);
         if (fileList !== null) {
           MainPageView.file = fileList[0];
           reader.readAsText(MainPageView.file, 'utf16');
