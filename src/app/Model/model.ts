@@ -31,6 +31,10 @@ export default class Model {
     return this.dataPasteList;
   }
 
+  public set setDataPasteList(data: (string | undefined)[][]) {
+    this.dataPasteList = data;
+  }
+
   public configureView(): void {
     this.loadFromLocalStorage();
     for (const option of this.data.options) {
