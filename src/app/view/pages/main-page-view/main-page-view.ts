@@ -9,6 +9,7 @@ import ModalWindowView from '../../modalWindowPaste/modal-window.ts';
 import { app } from '../../../../main.ts';
 import InputCreator from '../../../utils/input-field/input-creator.ts';
 import ModalWindowEmptyView from '../../modalWindowEmpty/modal-window-empty.ts';
+import isExist from '../../../utils/is-exist.ts';
 
 export default class MainPageView extends View {
   public static list: ListOptionsView | null = null;
@@ -16,7 +17,7 @@ export default class MainPageView extends View {
   public static file: File | undefined;
   public buttonStart: ButtonView | undefined;
   public modalWindow: ModalWindowView | undefined;
-  public modalWindowEmpty: ModalWindowView | undefined;
+  public modalWindowEmpty: ModalWindowEmptyView | undefined;
   constructor(model: Model) {
     const parameters: ElementParameters = {
       tag: 'main',
@@ -114,8 +115,9 @@ export default class MainPageView extends View {
         .filter((element) => element.title !== '')
         .filter((element) => element.weight !== '0');
       if (listFilter.length < 2) {
-        this.modalWindowEmpty = new ModalWindowEmptyView();
-        const modalEmpty = this.modalWindowEmpty.getHtmlElement();
+        this.modalWindowEmpty = new ModalWindowEmptyView(`Please add at least 2 valid options.<br>
+      An option is considered valid if its title is not empty and its weight is greater than 0`);
+        const modalEmpty = isExist(this.modalWindowEmpty).getHtmlElement();
         if (modalEmpty instanceof HTMLDialogElement) {
           document.body.append(modalEmpty);
           modalEmpty.showModal();
