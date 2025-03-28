@@ -1,15 +1,10 @@
 import App from './app/app.ts';
 import '../src/styles/style.scss';
+import { Routing } from './app/Routing/routing.ts';
 
 const app = new App();
-const hash = globalThis.location.hash.slice(1);
-if (hash === '') {
-  app.createMainPage();
-} else if (hash === 'decision-picker') {
-  app.createGamePage();
-} else {
-  app.createWrongPage();
-}
+const rout = new Routing();
+rout.getRoute();
 
 window.addEventListener('unload', function () {
   const list = app.model.parseList();
@@ -17,4 +12,4 @@ window.addEventListener('unload', function () {
   app.model.saveToLocalStorage('options', contents);
 });
 
-export { app };
+export { app, rout };

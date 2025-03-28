@@ -1,19 +1,20 @@
+import type ModelPainting from '../../../ModelPainting/model-painting.ts';
+import type Model from '../../../Model/model.ts';
+import type { ElementParameters } from '../../../models/types/parameters.ts';
+import { app, rout } from '../../../../main.ts';
 import View from '../../view.ts';
 import ElementCreator from '../../../utils/element-creator/element-creator.ts';
-import type { ElementParameters } from '../../../models/types/parameters.ts';
 import ButtonView from '../../../components/button/button.ts';
-import type Model from '../../../Model/model.ts';
-import './style.scss';
 import back from '../../../../assets/images/svg/back.ts';
 import InputCreator from '../../../utils/input-field/input-creator.ts';
 import clock from '../../../../assets/images/svg/clock.ts';
-import { app } from '../../../../main.ts';
 import rocket from '../../../../assets/images/svg/rocket.ts';
 import speaker from '../../../../assets/images/svg/sound.ts';
 import mute from '../../../../assets/images/svg/mute.ts';
 import sound from './sound/sound.ts';
-import type ModelPainting from '../../../ModelPainting/model-painting.ts';
 import isExist from '../../../utils/is-exist.ts';
+import './style.scss';
+import { Rout } from '../../../models/enums/rout.ts';
 
 export default class GamePageView extends View {
   public inputTimeElement: HTMLElement;
@@ -21,10 +22,6 @@ export default class GamePageView extends View {
   public buttonBackElement: HTMLElement;
   public buttonSoundElement: HTMLElement;
   public buttonPickElement: HTMLElement;
-
-  public duration = 0;
-  // public startTime = 0;
-  // public isSpinning = false;
   private model: Model;
   private modelPainting: ModelPainting;
 
@@ -58,8 +55,7 @@ export default class GamePageView extends View {
     });
 
     const buttonBack = new ButtonView('button', ['button', 'button_back'], '', () => {
-      globalThis.location.hash = '#';
-      app.createMainPage();
+      rout.setRoute(Rout.Main);
     });
 
     const buttonSound = new ButtonView('button', ['button', 'button_sound'], '', (event) => {
@@ -108,9 +104,9 @@ export default class GamePageView extends View {
     });
     this.buttonPickElement = buttonPick.getHtmlElement();
     buttonPick.elementCreator.setTextHtml(rocket());
-
     this.buttonBackElement = buttonBack.getHtmlElement();
     this.buttonSoundElement = buttonSound.getHtmlElement();
+    this.buttonSoundElement.innerHTML = sound.isSound ? speaker() : mute();
     this.buttonBackElement.innerHTML = back();
     this.inputTimeElement = inputTime.getElement();
     this.bannerElement = banner.getElement();
@@ -130,8 +126,6 @@ export default class GamePageView extends View {
       classNames: ['form'],
     });
 
-    this.buttonSoundElement.innerHTML = sound.isSound ? speaker() : mute();
-
     const label = new ElementCreator({
       tag: 'label',
       classNames: ['label_game'],
@@ -149,7 +143,7 @@ export default class GamePageView extends View {
       this.buttonPickElement,
     ]);
 
-    // Инициализация: рисуем барабан и стрелку
+    // Инициализация: рисуем барабан
     this.modelPainting.drawWheel();
 
     this.elementCreator.addInnerElement([

@@ -6,10 +6,11 @@ import ListOptionsView from '../../optionsList/list-view.ts';
 import type Model from '../../../Model/model.ts';
 import './style.scss';
 import ModalWindowView from '../../modalWindowPaste/modal-window.ts';
-import { app } from '../../../../main.ts';
+import { app, rout } from '../../../../main.ts';
 import InputCreator from '../../../utils/input-field/input-creator.ts';
 import ModalWindowEmptyView from '../../modalWindowEmpty/modal-window-empty.ts';
 import isExist from '../../../utils/is-exist.ts';
+import { Rout } from '../../../models/enums/rout.ts';
 
 export default class MainPageView extends View {
   public static list: ListOptionsView | null = null;
@@ -130,7 +131,7 @@ export default class MainPageView extends View {
           }
         });
       } else {
-        globalThis.location.hash = '#decision-picker';
+        rout.setRoute(Rout.DecisionPicker);
       }
     });
 

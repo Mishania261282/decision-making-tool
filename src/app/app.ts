@@ -1,3 +1,4 @@
+import { rout } from '../main.ts';
 import Model from './Model/model.ts';
 import ModelPainting from './ModelPainting/model-painting.ts';
 import GamePageView from './view/pages/game-page-view/game-page-view.ts';
@@ -48,18 +49,7 @@ export default class App {
 
   private enableRouteChange(): void {
     globalThis.addEventListener('hashchange', () => {
-      this.routing();
+      rout.getRoute();
     });
-  }
-
-  private routing(): void {
-    const hash = globalThis.location.hash.slice(1);
-    if (hash === '') {
-      this.createMainPage();
-    } else if (hash === 'decision-picker') {
-      this.createGamePage();
-    } else {
-      this.createWrongPage();
-    }
   }
 }
