@@ -1,4 +1,5 @@
 import Model from './Model/model.ts';
+import ModelPainting from './ModelPainting/model-painting.ts';
 import GamePageView from './view/pages/game-page-view/game-page-view.ts';
 import MainPageView from './view/pages/main-page-view/main-page-view.ts';
 import WrongPageView from './view/pages/wrong-page-view/wrong-page-view.ts';
@@ -6,14 +7,16 @@ import type View from './view/view.ts';
 
 export default class App {
   public model: Model;
+  public modelPainting: ModelPainting;
   public mainPage: View;
   public gamePage: GamePageView;
   public wrongPage: WrongPageView;
 
   constructor() {
     this.model = new Model();
+    this.modelPainting = new ModelPainting(this.model);
     this.mainPage = new MainPageView(this.model);
-    this.gamePage = new GamePageView(this.model);
+    this.gamePage = new GamePageView(this.model, this.modelPainting);
     this.wrongPage = new WrongPageView(this.model);
     this.enableRouteChange();
     // Закрытие модального - Клик на ESC
@@ -33,7 +36,7 @@ export default class App {
 
   public createGamePage(): void {
     document.body.innerHTML = '';
-    this.gamePage = new GamePageView(this.model);
+    this.gamePage = new GamePageView(this.model, this.modelPainting);
     document.body.append(this.gamePage.getHtmlElement());
   }
 
