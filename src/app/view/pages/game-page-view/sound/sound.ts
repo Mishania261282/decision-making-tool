@@ -7,7 +7,7 @@ const sound = {
 
   soundPlay: (): void => {
     if (sound.isSound) {
-      sound.audio.src = `./public/sound.mp3`;
+      sound.audio.src = `./sound.mp3`;
       void audio.play();
     }
   },
