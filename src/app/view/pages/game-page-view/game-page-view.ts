@@ -1,5 +1,4 @@
 import type ModelPainting from '../../../ModelPainting/model-painting.ts';
-import type Model from '../../../Model/model.ts';
 import type { ElementParameters } from '../../../models/types/parameters.ts';
 import { app, rout } from '../../../../main.ts';
 import View from '../../view.ts';
@@ -22,16 +21,14 @@ export default class GamePageView extends View {
   public buttonBackElement: HTMLElement;
   public buttonSoundElement: HTMLElement;
   public buttonPickElement: HTMLElement;
-  private model: Model;
   private modelPainting: ModelPainting;
 
-  constructor(model: Model, modelPainting: ModelPainting) {
+  constructor(modelPainting: ModelPainting) {
     const parameters: ElementParameters = {
       tag: 'main',
       classNames: ['main_game'],
     };
     super(parameters);
-    this.model = model;
     this.modelPainting = modelPainting;
 
     const inputTime = new InputCreator({

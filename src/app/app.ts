@@ -17,7 +17,7 @@ export default class App {
     this.model = new Model();
     this.modelPainting = new ModelPainting(this.model);
     this.mainPage = new MainPageView(this.model);
-    this.gamePage = new GamePageView(this.model, this.modelPainting);
+    this.gamePage = new GamePageView(this.modelPainting);
     this.wrongPage = new WrongPageView(this.model);
     this.enableRouteChange();
     // Закрытие модального - Клик на ESC
@@ -37,7 +37,7 @@ export default class App {
 
   public createGamePage(): void {
     document.body.innerHTML = '';
-    this.gamePage = new GamePageView(this.model, this.modelPainting);
+    this.gamePage = new GamePageView(this.modelPainting);
     document.body.append(this.gamePage.getHtmlElement());
   }
 
