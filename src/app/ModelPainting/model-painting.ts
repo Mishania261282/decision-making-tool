@@ -9,12 +9,12 @@ import shuffle from '../utils/shuffle-array/shuffle-array';
 import sound from '../view/pages/game-page-view/sound/sound';
 
 export default class ModelPainting {
+  public sectors: Options[];
   public canvasElement: HTMLElement | null = null;
   public isSpinning = false;
   public startTime = 0;
   private model: Model;
   private context: CanvasRenderingContext2D | null = null;
-  private sectors: Options[];
   private centerX = 0;
   private centerY = 0;
   private radius = 0;
@@ -34,7 +34,6 @@ export default class ModelPainting {
       attributes: { width: '500', height: '500' },
     }).getElement();
     this.sectors = this.getValidOptionsArray();
-    formatTitle(this.sectors);
     this.init();
   }
 
@@ -203,6 +202,7 @@ export default class ModelPainting {
       startAngle += angle;
       return result;
     });
+    formatTitle(sectors);
     return sectors;
   }
 }

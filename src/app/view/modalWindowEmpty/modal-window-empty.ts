@@ -43,4 +43,20 @@ export default class ModalWindowEmptyView extends View {
     });
     return wrapperElement;
   }
+  /**
+   * open&closeModal
+   */
+  public openCloseModal(modal: HTMLElement): void {
+    document.body.style.overflow = `hidden`;
+    modal.addEventListener('click', (event: Event) => {
+      if (event.target === modal) {
+        modal.remove();
+        document.body.style.overflow = `auto`;
+      }
+    });
+    if (modal instanceof HTMLDialogElement) {
+      document.body.append(modal);
+      modal.showModal();
+    }
+  }
 }

@@ -7,8 +7,10 @@ import { app } from '../../../main.ts';
 import MainPageView from '../pages/main-page-view/main-page-view.ts';
 
 export default class ModalWindowView extends View {
-  public buttonCancel: ButtonView | undefined;
-  public buttonConfirm: ButtonView | undefined;
+  public buttonCancel!: ButtonView;
+  public buttonConfirm!: ButtonView;
+  public textareaElement!: HTMLElement;
+
   constructor() {
     const parameters: ElementParameters = {
       tag: 'dialog',
@@ -40,26 +42,21 @@ export default class ModalWindowView extends View {
         title with "quotes",4   ->| title with "quotes"   | 4 |`,
       },
     });
-    this.buttonCancel = new ButtonView('button', ['button', 'button_cancel'], 'Cancel', (event) => {
-      event.preventDefault();
-      this.getHtmlElement().remove();
-      document.body.style.overflow = `auto`;
-    });
+
+    this.textareaElement = textarea.getElement();
+
+    this.buttonCancel = new ButtonView(
+      'button',
+      ['button', 'button_cancel'],
+      'Cancel',
+      this.cancelEntry.bind(this)
+    );
 
     this.buttonConfirm = new ButtonView(
       'button',
       ['button', 'button_confirm'],
       'Confirm',
-      (event: Event) => {
-        event.preventDefault();
-        // удаляю все элементы из массива, каждый раз он заполняется заново из  модального окна textarea
-        app.model.setDataPasteList = [];
-        const text: HTMLElement = textarea.getElement();
-        app.model.pasteList(text);
-        MainPageView.renderList();
-        this.getHtmlElement().remove();
-        document.body.style.overflow = `auto`;
-      }
+      this.confirmEntry.bind(this)
     );
 
     form.addInnerElement([
@@ -68,5 +65,43 @@ export default class ModalWindowView extends View {
       this.buttonConfirm.elementCreator,
     ]);
     this.elementCreator.addInnerElement([form]);
+  }
+
+  /**
+   * cancelEntry
+   */
+  public cancelEntry(event: Event): void {
+    event.preventDefault();
+    this.getHtmlElement().remove();
+    document.body.style.overflow = `auto`;
+  }
+  /**
+   * confirmEntry
+   */
+  public confirmEntry(event: Event): void {
+    event.preventDefault();
+    // удаляю все элементы из массива, каждый раз он заполняется заново из  модального окна textarea
+    app.model.setDataPasteList = [];
+    const text: HTMLElement = this.textareaElement;
+    app.model.pasteList(text);
+    MainPageView.renderList();
+    this.getHtmlElement().remove();
+    document.body.style.overflow = `auto`;
+  }
+  /**
+   * open&closeModal
+   */
+  public openCloseModal(modal: HTMLElement): void {
+    document.body.style.overflow = `hidden`;
+    modal.addEventListener('click', (event: Event) => {
+      if (event.target === modal) {
+        modal.remove();
+        document.body.style.overflow = `auto`;
+      }
+    });
+    if (modal instanceof HTMLDialogElement) {
+      document.body.append(modal);
+      modal.showModal();
+    }
   }
 }

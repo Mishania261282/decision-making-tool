@@ -48,7 +48,7 @@ export default class OptionView extends View {
       'Delete',
       () => {
         app.model.deleteOption(this);
-        MainPageView.list?.elementCreator.deleteChildrenElement();
+        MainPageView.list.elementCreator.clearElement();
         MainPageView.renderList();
       }
     );

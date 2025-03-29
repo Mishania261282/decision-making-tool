@@ -13,8 +13,8 @@ import speaker from '../../../../assets/images/svg/sound.ts';
 import mute from '../../../../assets/images/svg/mute.ts';
 import sound from './sound/sound.ts';
 import isExist from '../../../utils/is-exist.ts';
-import './style.scss';
 import { Rout } from '../../../models/enums/rout.ts';
+import './style.scss';
 
 export default class GamePageView extends View {
   public inputTimeElement: HTMLElement;
@@ -54,54 +54,26 @@ export default class GamePageView extends View {
       textContent: 'PRESS START BUTTON',
     });
 
-    const buttonBack = new ButtonView('button', ['button', 'button_back'], '', () => {
-      rout.setRoute(Rout.Main);
-    });
+    const buttonBack = new ButtonView(
+      'button',
+      ['button', 'button_back'],
+      '',
+      this.getBack.bind(this)
+    );
 
-    const buttonSound = new ButtonView('button', ['button', 'button_sound'], '', (event) => {
-      event.preventDefault();
-      sound.isSound = !sound.isSound;
-      app.model.saveToLocalStorage('isSound', JSON.stringify(sound.isSound));
-      buttonSound.elementCreator.deleteChildrenElement();
-      if (sound.isSound) {
-        buttonSound.elementCreator.setTextHtml(speaker());
-      } else {
-        buttonSound.elementCreator.setTextHtml(mute());
-      }
-    });
+    const buttonSound = new ButtonView(
+      'button',
+      ['button', 'button_sound'],
+      '',
+      this.audioSwitching.bind(this)
+    );
 
-    const buttonPick = new ButtonView('button', ['button', 'button_pick'], '', (event) => {
-      if (
-        this.inputTimeElement instanceof HTMLInputElement &&
-        !this.inputTimeElement.validity.valid
-      ) {
-        return;
-      } else {
-        // если время введено валидно запускаю барабан
-        event.preventDefault();
-        const backButton = this.buttonBackElement;
-        const soundButton = this.buttonSoundElement;
-        const pickButton = buttonPick.getHtmlElement();
-        const timeInput = this.inputTimeElement;
-        if (
-          soundButton instanceof HTMLButtonElement &&
-          pickButton instanceof HTMLButtonElement &&
-          backButton instanceof HTMLButtonElement &&
-          timeInput instanceof HTMLInputElement
-        ) {
-          soundButton.disabled = true;
-          pickButton.disabled = true;
-          backButton.disabled = true;
-          timeInput.disabled = true;
-        }
-
-        if (!this.modelPainting.isSpinning) {
-          this.modelPainting.startTime = Date.now();
-          this.modelPainting.isSpinning = true;
-          modelPainting.spin();
-        }
-      }
-    });
+    const buttonPick = new ButtonView(
+      'button',
+      ['button', 'button_pick'],
+      '',
+      this.decisionPicker.bind(this)
+    );
     this.buttonPickElement = buttonPick.getHtmlElement();
     buttonPick.elementCreator.setTextHtml(rocket());
     this.buttonBackElement = buttonBack.getHtmlElement();
@@ -110,7 +82,6 @@ export default class GamePageView extends View {
     this.buttonBackElement.innerHTML = back();
     this.inputTimeElement = inputTime.getElement();
     this.bannerElement = banner.getElement();
-
     this.configureView();
   }
 
@@ -135,7 +106,6 @@ export default class GamePageView extends View {
 
     label.getElement().innerHTML = clock(); // добавляю svg
     label.addInnerElement([this.inputTimeElement]);
-
     form.addInnerElement([
       this.buttonBackElement,
       this.buttonSoundElement,
@@ -144,13 +114,65 @@ export default class GamePageView extends View {
     ]);
 
     // Инициализация: рисуем барабан
+    this.modelPainting.sectors = this.modelPainting.getValidOptionsArray();
     this.modelPainting.drawWheel();
-
     this.elementCreator.addInnerElement([
       header.getElement(),
       form.getElement(),
       this.bannerElement,
       isExist(this.modelPainting.canvasElement),
     ]);
+  }
+  /**
+   * audio switching
+   */
+  public audioSwitching(event: Event): void {
+    event.preventDefault();
+    sound.isSound = !sound.isSound;
+    app.model.saveToLocalStorage('isSound', JSON.stringify(sound.isSound));
+    this.buttonSoundElement.innerHTML = '';
+    this.buttonSoundElement.innerHTML = sound.isSound ? speaker() : mute();
+  }
+  /**
+   * decision-picker
+   */
+  public decisionPicker(event: Event): void {
+    if (
+      this.inputTimeElement instanceof HTMLInputElement &&
+      !this.inputTimeElement.validity.valid
+    ) {
+      return;
+    } else {
+      // если время введено валидно запускаю барабан
+      event.preventDefault();
+      const backButton = this.buttonBackElement;
+      const soundButton = this.buttonSoundElement;
+      const pickButton = this.buttonPickElement;
+      const timeInput = this.inputTimeElement;
+      if (
+        soundButton instanceof HTMLButtonElement &&
+        pickButton instanceof HTMLButtonElement &&
+        backButton instanceof HTMLButtonElement &&
+        timeInput instanceof HTMLInputElement
+      ) {
+        soundButton.disabled = true;
+        pickButton.disabled = true;
+        backButton.disabled = true;
+        timeInput.disabled = true;
+      }
+
+      if (!this.modelPainting.isSpinning) {
+        this.modelPainting.startTime = Date.now();
+        this.modelPainting.isSpinning = true;
+        this.modelPainting.spin();
+      }
+    }
+  }
+  /**
+   * getBack
+   */
+  public getBack(event: Event): void {
+    event.preventDefault();
+    rout.setRoute(Rout.Main);
   }
 }

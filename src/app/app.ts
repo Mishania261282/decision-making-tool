@@ -23,7 +23,7 @@ export default class App {
     // Закрытие модального - Клик на ESC
     document.addEventListener('keydown', (event: KeyboardEvent) => {
       if (event.code === 'Escape' && this.mainPage instanceof MainPageView) {
-        this.mainPage.modalWindow?.buttonCancel?.getHtmlElement().click();
+        this.mainPage.modalWindow.buttonCancel.getHtmlElement().click();
         document.body.style.overflow = `auto`;
       }
     });

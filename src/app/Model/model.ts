@@ -5,6 +5,7 @@ import isExist from '../utils/is-exist';
 import OptionView from '../view/optionView/option-view';
 import MainPageView from '../view/pages/main-page-view/main-page-view';
 import isDataValid from '../utils/is-data-valid';
+import type { Option } from '../models/types/option';
 
 export default class Model {
   private index = 1;
@@ -135,7 +136,7 @@ export default class Model {
             // это чистит массив
             this.clearList();
             // это чистит сам список опций на экране
-            MainPageView.list?.elementCreator.deleteChildrenElement();
+            MainPageView.list.elementCreator.clearElement();
             // здесь нужно распарсить файл json
             // сначала перевести в обычный формат
             if (typeof reader.result === 'string') {
@@ -192,5 +193,21 @@ export default class Model {
       console.log(error);
       this.data = { options: [{ id: '#1', title: '', weight: '' }], lastId: 1 };
     }
+  }
+
+  /**
+   * startPicker
+   */
+  public filterOptions(): Option[] {
+    //здесь нужно распарсить весь список опций на значения
+    const listOptions = this.parseList();
+    const contents = JSON.stringify(listOptions);
+    this.saveToLocalStorage('options', contents);
+    // здесь у меня проверка на валидность введёных в инпуты значений
+    // если всё хорошо нужно передать в создаваемую страничку массив введённых инпутов на отрисовку на барабане
+    const listOptionsFiltered = listOptions.options
+      .filter((element) => element.title !== '')
+      .filter((element) => element.weight !== '0');
+    return listOptionsFiltered;
   }
 }

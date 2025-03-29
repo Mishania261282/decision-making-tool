@@ -19,10 +19,10 @@ export class Routing {
   public setRoute(rout: Rout): void {
     if (rout === Rout.Main) {
       globalThis.location.hash = '#';
-      app.createMainPage();
+      // app.createMainPage();
     } else if (rout === Rout.DecisionPicker) {
       globalThis.location.hash = '#decision-picker';
-      app.createGamePage();
+      // app.createGamePage();
     } else {
       app.createWrongPage();
     }

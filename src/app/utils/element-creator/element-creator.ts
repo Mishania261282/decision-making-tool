@@ -56,7 +56,7 @@ export default class ElementCreator {
     }
   }
 
-  public deleteChildrenElement(): void {
+  public clearElement(): void {
     this.element.innerHTML = '';
   }
   public deleteElement(): void {
