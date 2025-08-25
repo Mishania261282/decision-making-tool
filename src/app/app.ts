@@ -1,4 +1,3 @@
-import { rout } from '../main.ts';
 import Model from './Model/model.ts';
 import ModelPainting from './ModelPainting/model-painting.ts';
 import GamePageView from './view/pages/game-page-view/game-page-view.ts';
@@ -19,7 +18,7 @@ export default class App {
     this.mainPage = new MainPageView(this.model);
     this.gamePage = new GamePageView(this.modelPainting);
     this.wrongPage = new WrongPageView(this.model);
-    this.enableRouteChange();
+
     // Закрытие модального - Клик на ESC
     document.addEventListener('keydown', (event: KeyboardEvent) => {
       if (event.code === 'Escape' && this.mainPage instanceof MainPageView) {
@@ -44,12 +43,5 @@ export default class App {
   public createWrongPage(): void {
     document.body.innerHTML = '';
     document.body.append(this.wrongPage.getHtmlElement());
-  }
-  // функция роутинга запускаем её при формировании стартовой странички
-
-  private enableRouteChange(): void {
-    globalThis.addEventListener('hashchange', () => {
-      rout.getRoute();
-    });
   }
 }

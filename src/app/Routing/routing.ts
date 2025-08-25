@@ -6,25 +6,48 @@ export class Routing {
   constructor() {
     this.hash = '';
   }
+
   public getRoute(): void {
+    console.log(globalThis.location.hash);
     this.hash = globalThis.location.hash.slice(1);
-    if (this.hash === '') {
-      app.createMainPage();
-    } else if (this.hash === 'decision-picker') {
-      app.createGamePage();
-    } else {
-      app.createWrongPage();
+    switch (this.hash) {
+      case '': {
+        app.createMainPage();
+        break;
+      }
+      case 'decision-picker': {
+        app.createGamePage();
+        break;
+      }
+      default: {
+        app.createWrongPage();
+        break;
+      }
     }
   }
+
   public setRoute(rout: Rout): void {
-    if (rout === Rout.Main) {
-      globalThis.location.hash = '#';
-      // app.createMainPage();
-    } else if (rout === Rout.DecisionPicker) {
-      globalThis.location.hash = '#decision-picker';
-      // app.createGamePage();
-    } else {
-      app.createWrongPage();
+    switch (rout) {
+      case Rout.Main: {
+        globalThis.location.hash = '#';
+        break;
+      }
+
+      case Rout.DecisionPicker: {
+        globalThis.location.hash = '#decision-picker';
+        break;
+      }
+
+      default: {
+        app.createWrongPage();
+        break;
+      }
     }
+  }
+
+  public enableRouteChange(): void {
+    globalThis.addEventListener('hashchange', () => {
+      this.getRoute();
+    });
   }
 }

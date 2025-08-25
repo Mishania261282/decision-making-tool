@@ -5,6 +5,7 @@ import { Routing } from './app/Routing/routing.ts';
 const app = new App();
 const rout = new Routing();
 rout.getRoute();
+rout.enableRouteChange();
 
 window.addEventListener('unload', function () {
   const list = app.model.parseList();
