@@ -180,7 +180,7 @@ export default class Model {
   }
 
   public loadFromLocalStorage(): void {
-    const API_KEY_OPTIONS: string = import.meta.env.VITE_API_KEY_OPTIONS;
+    const API_KEY_OPTIONS: string = import.meta.env.VITE_API_KEY_OPTIONS ?? 'options';
     const data = localStorage.getItem(isExist(API_KEY_OPTIONS));
     try {
       const parseData: unknown = JSON.parse(isExist(data));
