@@ -1,0 +1,4 @@
+cd decision-making-tool
+npm run lint-staged
+npx validate-branch-name
+
